@@ -15,8 +15,8 @@
 - [x] Development diagnostics can be enabled without shipping UI.
 - [x] One-command editor setup configures Android, enables the Input System, creates Boot and playable Runner scenes, and registers both in Build Settings.
 - [x] Android APK build entry point is included.
-- [x] EditMode tests cover state transitions, save normalization, event messaging, lane math and touch gesture classification.
+- [x] EditMode tests cover state transitions, save normalization and backup recovery, event messaging, lane math, touch gesture classification and graphics quality tiers.
 - [x] GitHub Actions validates required files, package manifests, assembly definitions and selected source contracts.
 
 ## Verification scope
-The GitHub Actions guard validates repository structure, JSON/project metadata and selected source contracts. Unity C# compilation, actual EditMode test execution, generated-scene inspection, Android player build and physical-device testing require Unity 6.0.58f1 with Android Build Support. Those checks must not be reported as passed until they have actually run.
+The GitHub Actions guard validates repository structure, JSON/project metadata, required URP/Input System assembly references and selected source contracts. Unity C# compilation, actual EditMode test execution, generated-scene inspection, Android player build and physical-device testing require Unity 6.0.58f1 with Android Build Support. Those checks must not be reported as passed until they have actually run.
