@@ -6,7 +6,7 @@ A premium, original 3D endless-runner for Android, built with Unity 6 and URP.
 1. Open the repository folder with **Unity 6.0.58f1**.
 2. Let Unity Package Manager resolve the packages in `Packages/manifest.json`.
 3. In Unity, run **Subway Nexus → Setup → Initialize Complete Project**.
-4. This configures Android player settings, creates the `Boot` and playable `Runner` scenes, generates starter PBR materials and a URP post-processing profile, and registers both scenes in Build Settings.
+4. This configures Android player settings, creates and activates the URP pipeline, generates the `Boot` and playable `Runner` scenes with starter PBR materials and post-processing, and registers both scenes in Build Settings.
 5. Install Android Build Support (SDK, NDK, and OpenJDK) through Unity Hub.
 6. Run **Subway Nexus → Build → Android APK** to create `Builds/Android/SubwayNexus.apk`.
 
