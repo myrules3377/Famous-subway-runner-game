@@ -1,0 +1,33 @@
+name: Foundation Guard
+
+on:
+  push:
+    branches: [main, phase-01-foundation]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Unity project structure
+        run: |
+          test -f ProjectSettings/ProjectVersion.txt
+          test -f Packages/manifest.json
+          test -f Assets/Scripts/Runtime/Bootstrap/GameBootstrap.cs
+          test -f Assets/Scripts/Runtime/Core/GameStateMachine.cs
+          test -f Assets/Scripts/Runtime/Save/SaveService.cs
+          test -f Assets/Scripts/Runtime/Input/GameInput.cs
+          test -f Assets/Editor/Build/AndroidBuildProfile.cs
+          test -f Assets/Tests/EditMode/GameStateMachineTests.cs
+      - name: Validate package and assembly JSON
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          paths = [Path("Packages/manifest.json"), *Path("Assets").rglob("*.asmdef")]
+          for path in paths:
+              json.loads(path.read_text(encoding="utf-8"))
+              print(f"VALID JSON: {path}")
+          PY
