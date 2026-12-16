@@ -64,7 +64,10 @@ namespace SubwayNexus.Editor.Setup
             track.transform.position = new Vector3(0f, -0.25f, 45f);
             track.transform.localScale = new Vector3(8f, 0.5f, 100f);
             track.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Assets/Art/Materials/Track_PBR.mat", new Color(0.055f, 0.065f, 0.085f), 0.68f, 0.82f, Color.black);
-            track.AddComponent<SurfaceMaterialController>();
+            SurfaceMaterialController trackSurface = track.AddComponent<SurfaceMaterialController>();
+            SerializedObject trackSurfaceSettings = new SerializedObject(trackSurface);
+            trackSurfaceSettings.FindProperty("tint").colorValue = new Color(0.055f, 0.065f, 0.085f);
+            trackSurfaceSettings.ApplyModifiedPropertiesWithoutUndo();
             CreateVisualRail("Left Rail", -3.15f);
             CreateVisualRail("Center Rail", 0f);
             CreateVisualRail("Right Rail", 3.15f);
