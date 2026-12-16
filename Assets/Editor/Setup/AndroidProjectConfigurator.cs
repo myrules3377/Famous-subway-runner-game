@@ -15,12 +15,13 @@ namespace SubwayNexus.Editor.Setup
             PlayerSettings.applicationIdentifier = "com.subwaynexus.runner";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.activeInputHandler = PlayerSettings.ActiveInputHandler.InputSystem;
             PlayerSettings.runInBackground = false;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
             PlayerSettings.SetApiCompatibilityLevel(NamedBuildTarget.Android, ApiCompatibilityLevel.NET_Standard);
-            Debug.Log("Subway Nexus Android baseline configured: portrait, Linear color, IL2CPP, API 26+, ARM64/ARMv7.");
+            Debug.Log("Subway Nexus Android baseline configured: portrait, Linear color, Input System, IL2CPP, API 26+, ARM64/ARMv7.");
         }
     }
 }
