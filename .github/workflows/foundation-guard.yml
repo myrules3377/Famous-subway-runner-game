@@ -41,6 +41,9 @@ jobs:
           test -f Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
           test -f Assets/Scripts/Runtime/Graphics/RunnerVisualEffects.cs
           test -f Assets/Scripts/Runtime/Graphics/CameraMotionEffects.cs
+          test -f Assets/Scripts/Runtime/Graphics/GraphicsGameplayBridge.cs
+          test -f Assets/Scripts/Runtime/Input/RunnerGestureMath.cs
+          test -f Assets/Tests/EditMode/RunnerGestureMathTests.cs
           test -f Docs/PHASE_03_GRAPHICS.md
       - name: Validate package and assembly JSON
         run: |
@@ -76,3 +79,7 @@ jobs:
           grep -q 'AmbientMode.Flat' Assets/Scripts/Runtime/Graphics/EnvironmentLightingController.cs
           grep -q 'ParticleSystemStopBehavior.StopEmitting' Assets/Scripts/Runtime/Graphics/RunnerVisualEffects.cs
           grep -q 'SmoothDamp' Assets/Scripts/Runtime/Graphics/CameraMotionEffects.cs
+          grep -q 'GraphicsGameplayBridge' Assets/Editor/Setup/RunnerSceneSetup.cs
+          grep -q 'CreateParticleEffect' Assets/Editor/Setup/RunnerSceneSetup.cs
+          grep -q 'TryClassifySwipe' Assets/Scripts/Runtime/Input/GameInput.cs
+          grep -q 'TryRestoreBackup' Assets/Scripts/Runtime/Save/SaveService.cs
