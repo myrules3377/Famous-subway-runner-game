@@ -14,6 +14,11 @@ namespace SubwayNexus.Settings
             if (settings == null) return;
             settings.Normalize();
             AudioListener.volume = settings.masterVolume;
+
+            // Quality level indices depend on the project's configured quality tiers.
+            var availableLevels = QualitySettings.names.Length;
+            var maxLevel = Mathf.Max(0, availableLevels - 1);
+            settings.graphicsQuality = Mathf.Clamp(settings.graphicsQuality, 0, maxLevel);
             QualitySettings.SetQualityLevel(settings.graphicsQuality, true);
         }
 
@@ -26,7 +31,7 @@ namespace SubwayNexus.Settings
 
         public void UpdateGraphicsQuality(int level)
         {
-            Current.graphicsQuality = Mathf.Clamp(level, 0, 3);
+            Current.graphicsQuality = Mathf.Max(0, level);
             Apply(Current);
             saveService.Save();
         }
