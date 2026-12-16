@@ -3,6 +3,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using SubwayNexus.Bootstrap;
 using SubwayNexus.Gameplay;
 using SubwayNexus.Graphics;
@@ -21,6 +23,7 @@ namespace SubwayNexus.Editor.Setup
             EnsureFolder("Assets/Settings");
             EnsureFolder("Assets/Art");
             EnsureFolder("Assets/Art/Materials");
+            EnsureFolder("Assets/Art/Profiles");
             RunnerTuning tuning = AssetDatabase.LoadAssetAtPath<RunnerTuning>(TuningPath);
             if (tuning == null)
             {
@@ -39,6 +42,7 @@ namespace SubwayNexus.Editor.Setup
             SerializedObject lightingSettings = new SerializedObject(lighting);
             lightingSettings.FindProperty("sun").objectReferenceValue = sun;
             lightingSettings.ApplyModifiedPropertiesWithoutUndo();
+            CreatePostProcessingVolume();
 
             GameObject track = GameObject.CreatePrimitive(PrimitiveType.Cube);
             track.name = "Subway Track";
@@ -91,6 +95,9 @@ namespace SubwayNexus.Editor.Setup
             cameraSettings.ApplyModifiedPropertiesWithoutUndo();
             cameraObject.transform.position = new Vector3(0f, 5.2f, -8f);
             cameraObject.AddComponent<CameraMotionEffects>();
+            UniversalAdditionalCameraData cameraData = cameraObject.GetComponent<UniversalAdditionalCameraData>();
+            if (cameraData == null) cameraData = cameraObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraData.renderPostProcessing = true;
 
             CreateObstacle("Obstacle Left", new Vector3(-2.6f, 0.8f, 18f), ObstacleResponse.Stumble, 3f);
             CreateObstacle("Obstacle Center", new Vector3(0f, 0.8f, 30f), ObstacleResponse.StopRun, 0f);
@@ -103,6 +110,44 @@ namespace SubwayNexus.Editor.Setup
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             EditorUtility.DisplayDialog("Subway Nexus", "Playable Runner scene created with movement, lighting, camera and particle feedback systems.", "OK");
+        }
+
+        private static void CreatePostProcessingVolume()
+        {
+            const string profilePath = "Assets/Art/Profiles/Runner_PostProcessing.asset";
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
+            if (profile == null) profile = ScriptableObject.CreateInstance<VolumeProfile>();
+
+            if (!profile.TryGet(out Bloom bloom)) bloom = profile.Add<Bloom>(true);
+            bloom.active = true;
+            bloom.intensity.overrideState = true;
+            bloom.intensity.value = 0.22f;
+            bloom.threshold.overrideState = true;
+            bloom.threshold.value = 1.15f;
+
+            if (!profile.TryGet(out Vignette vignette)) vignette = profile.Add<Vignette>(true);
+            vignette.active = true;
+            vignette.intensity.overrideState = true;
+            vignette.intensity.value = 0.12f;
+            vignette.smoothness.overrideState = true;
+            vignette.smoothness.value = 0.5f;
+
+            if (!profile.TryGet(out ColorAdjustments color)) color = profile.Add<ColorAdjustments>(true);
+            color.active = true;
+            color.contrast.overrideState = true;
+            color.contrast.value = 8f;
+            color.saturation.overrideState = true;
+            color.saturation.value = 6f;
+
+            if (AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath) == null)
+                AssetDatabase.CreateAsset(profile, profilePath);
+            EditorUtility.SetDirty(profile);
+
+            GameObject volumeObject = new GameObject("Global Post Processing");
+            Volume volume = volumeObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 1f;
+            volume.sharedProfile = profile;
         }
 
         private static ParticleSystem CreateParticleEffect(Transform parent, string name, bool looping, float lifetime, int rate)
