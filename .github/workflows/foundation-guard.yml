@@ -2,7 +2,7 @@ name: Foundation Guard
 
 on:
   push:
-    branches: [main, phase-01-foundation, phase-02-player-movement]
+    branches: [main, phase-01-foundation, phase-02-player-movement, phase-03-next-gen-graphics]
   pull_request:
     branches: [main]
 
@@ -36,6 +36,12 @@ jobs:
           test -f Assets/Tests/EditMode/GameEventBusTests.cs
           test -f Assets/Tests/EditMode/LaneMathTests.cs
           test -f Docs/PHASE_02_MOVEMENT.md
+          test -f Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
+          test -f Assets/Scripts/Runtime/Graphics/EnvironmentLightingController.cs
+          test -f Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
+          test -f Assets/Scripts/Runtime/Graphics/RunnerVisualEffects.cs
+          test -f Assets/Scripts/Runtime/Graphics/CameraMotionEffects.cs
+          test -f Docs/PHASE_03_GRAPHICS.md
       - name: Validate package and assembly JSON
         run: |
           python3 - <<'PY'
@@ -62,3 +68,11 @@ jobs:
           grep -q 'StepLane' Assets/Scripts/Runtime/Gameplay/LaneMath.cs
           grep -q 'CreatePlayableRunnerScene' Assets/Editor/Setup/RunnerSceneSetup.cs
           ! grep -Eq 'AddBinding\([^;]+\)\.AddBinding' Assets/Scripts/Runtime/Input/GameInput.cs
+
+      - name: Validate graphics source contracts
+        run: |
+          grep -q 'SetQualityLevel' Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
+          grep -q 'MaterialPropertyBlock' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
+          grep -q 'AmbientMode.Flat' Assets/Scripts/Runtime/Graphics/EnvironmentLightingController.cs
+          grep -q 'ParticleSystemStopBehavior.StopEmitting' Assets/Scripts/Runtime/Graphics/RunnerVisualEffects.cs
+          grep -q 'SmoothDamp' Assets/Scripts/Runtime/Graphics/CameraMotionEffects.cs
