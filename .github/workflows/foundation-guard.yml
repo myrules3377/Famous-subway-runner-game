@@ -30,6 +30,7 @@ jobs:
           test -f Assets/Editor/Setup/FoundationSceneSetup.cs
           test -f Assets/Editor/Setup/AndroidProjectConfigurator.cs
           test -f Assets/Editor/Setup/ProjectInitializer.cs
+          test -f Assets/Editor/Setup/RunnerSceneSetup.cs
           test -f Assets/Tests/EditMode/GameStateMachineTests.cs
           test -f Assets/Tests/EditMode/SaveDataTests.cs
           test -f Assets/Tests/EditMode/GameEventBusTests.cs
@@ -59,3 +60,5 @@ jobs:
           grep -q 'TrySlide' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
           grep -q 'ApplyStumble' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
           grep -q 'StepLane' Assets/Scripts/Runtime/Gameplay/LaneMath.cs
+          grep -q 'CreatePlayableRunnerScene' Assets/Editor/Setup/RunnerSceneSetup.cs
+          ! grep -Eq 'AddBinding\([^;]+\)\.AddBinding' Assets/Scripts/Runtime/Input/GameInput.cs
