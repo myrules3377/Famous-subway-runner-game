@@ -96,12 +96,9 @@ namespace SubwayNexus.Input
             {
                 Vector2 current = touch.position.ReadValue();
                 Vector2 delta = current - touchStartPosition;
-                if (delta.sqrMagnitude >= swipeThresholdPixels * swipeThresholdPixels)
+                if (RunnerGestureMath.TryClassifySwipe(delta, swipeThresholdPixels, out RunnerAction action))
                 {
-                    if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
-                        ActionPressed?.Invoke(delta.x < 0f ? RunnerAction.MoveLeft : RunnerAction.MoveRight);
-                    else
-                        ActionPressed?.Invoke(delta.y > 0f ? RunnerAction.Jump : RunnerAction.Slide);
+                    ActionPressed?.Invoke(action);
                     trackingTouch = false;
                 }
             }
