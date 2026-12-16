@@ -7,8 +7,16 @@ namespace SubwayNexus.Save
     public sealed class SaveService
     {
         private const string SaveFileName = "subway_nexus_save.json";
-        private string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
+        private readonly string storageDirectory;
+        private string SavePath => Path.Combine(storageDirectory, SaveFileName);
         private string BackupPath => SavePath + ".bak";
+        public SaveService(string storageDirectory = null)
+        {
+            this.storageDirectory = string.IsNullOrWhiteSpace(storageDirectory)
+                ? Application.persistentDataPath
+                : storageDirectory;
+        }
+
         public SaveData Current { get; private set; } = new SaveData();
         public event Action SaveLoaded;
         public event Action SaveWritten;
