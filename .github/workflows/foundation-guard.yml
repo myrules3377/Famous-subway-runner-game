@@ -89,4 +89,6 @@ jobs:
           grep -q 'TryRestoreBackup' Assets/Scripts/Runtime/Save/SaveService.cs
           grep -q 'LoadRecoversLastKnownGoodBackupWhenPrimaryIsCorrupt' Assets/Tests/EditMode/SaveServiceTests.cs
           grep -q 'renderPostProcessing' Assets/Editor/Setup/RunnerSceneSetup.cs
+          grep -q 'EnsureUniversalRenderPipeline' Assets/Editor/Setup/RunnerSceneSetup.cs
+          grep -q 'GraphicsSettings.defaultRenderPipeline' Assets/Editor/Setup/RunnerSceneSetup.cs
           grep -q 'SetQualityTier' Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
