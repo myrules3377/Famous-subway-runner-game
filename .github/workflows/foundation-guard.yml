@@ -33,6 +33,7 @@ jobs:
           test -f Assets/Editor/Setup/RunnerSceneSetup.cs
           test -f Assets/Tests/EditMode/GameStateMachineTests.cs
           test -f Assets/Tests/EditMode/SaveDataTests.cs
+          test -f Assets/Tests/EditMode/SaveServiceTests.cs
           test -f Assets/Tests/EditMode/GameEventBusTests.cs
           test -f Assets/Tests/EditMode/LaneMathTests.cs
           test -f Docs/PHASE_02_MOVEMENT.md
@@ -84,5 +85,6 @@ jobs:
           grep -q 'CreateParticleEffect' Assets/Editor/Setup/RunnerSceneSetup.cs
           grep -q 'TryClassifySwipe' Assets/Scripts/Runtime/Input/GameInput.cs
           grep -q 'TryRestoreBackup' Assets/Scripts/Runtime/Save/SaveService.cs
+          grep -q 'LoadRecoversLastKnownGoodBackupWhenPrimaryIsCorrupt' Assets/Tests/EditMode/SaveServiceTests.cs
           grep -q 'renderPostProcessing' Assets/Editor/Setup/RunnerSceneSetup.cs
           grep -q 'SetQualityTier' Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
