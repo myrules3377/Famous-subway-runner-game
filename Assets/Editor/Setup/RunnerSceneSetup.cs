@@ -42,6 +42,20 @@ namespace SubwayNexus.Editor.Setup
             Light sun = GameObject.Find("Directional Light")?.GetComponent<Light>();
             SerializedObject lightingSettings = new SerializedObject(lighting);
             lightingSettings.FindProperty("sun").objectReferenceValue = sun;
+            lightingSettings.FindProperty("animateDayCycle").boolValue = true;
+            lightingSettings.FindProperty("fullCycleSeconds").floatValue = 900f;
+            lightingSettings.FindProperty("timeOfDay").floatValue = 0.32f;
+            Gradient dayGradient = new Gradient();
+            dayGradient.SetKeys(
+                new[] {
+                    new GradientColorKey(new Color(0.12f, 0.18f, 0.34f), 0f),
+                    new GradientColorKey(new Color(1f, 0.48f, 0.24f), 0.25f),
+                    new GradientColorKey(new Color(1f, 0.94f, 0.82f), 0.5f),
+                    new GradientColorKey(new Color(1f, 0.42f, 0.2f), 0.75f),
+                    new GradientColorKey(new Color(0.12f, 0.18f, 0.34f), 1f)
+                },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+            lightingSettings.FindProperty("sunColor").gradientValue = dayGradient;
             lightingSettings.ApplyModifiedPropertiesWithoutUndo();
             CreatePostProcessingVolume();
 
