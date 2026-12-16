@@ -28,8 +28,6 @@ namespace SubwayNexus.Input
         {
             actionMap = new InputActionMap("Runner");
             move = actionMap.AddAction("Move", InputActionType.Value, expectedControlType: "Vector2");
-
-            // Separate composites avoid duplicate part names while supporting both key layouts.
             move.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/w")
                 .With("Down", "<Keyboard>/s")
@@ -43,11 +41,14 @@ namespace SubwayNexus.Input
             move.AddBinding("<Gamepad>/leftStick");
 
             jump = actionMap.AddAction("Jump", InputActionType.Button);
-            jump.AddBinding("<Keyboard>/space").AddBinding("<Gamepad>/buttonSouth");
+            jump.AddBinding("<Keyboard>/space");
+            jump.AddBinding("<Gamepad>/buttonSouth");
             slide = actionMap.AddAction("Slide", InputActionType.Button);
-            slide.AddBinding("<Keyboard>/leftCtrl").AddBinding("<Gamepad>/buttonEast");
+            slide.AddBinding("<Keyboard>/leftCtrl");
+            slide.AddBinding("<Gamepad>/buttonEast");
             pause = actionMap.AddAction("Pause", InputActionType.Button);
-            pause.AddBinding("<Keyboard>/escape").AddBinding("<Gamepad>/start");
+            pause.AddBinding("<Keyboard>/escape");
+            pause.AddBinding("<Gamepad>/start");
 
             move.performed += context => MoveAxis = context.ReadValue<Vector2>();
             move.canceled += _ => MoveAxis = Vector2.zero;
@@ -57,6 +58,7 @@ namespace SubwayNexus.Input
         }
 
         private void OnEnable() { actionMap?.Enable(); }
+
         private void OnDisable()
         {
             actionMap?.Disable();
@@ -67,7 +69,7 @@ namespace SubwayNexus.Input
         private void Update()
         {
             if (move == null) return;
-            var direction = MoveAxis.x < -0.5f ? -1 : MoveAxis.x > 0.5f ? 1 : 0;
+            int direction = MoveAxis.x < -0.5f ? -1 : MoveAxis.x > 0.5f ? 1 : 0;
             if (direction != 0 && direction != lastHorizontalDirection)
                 ActionPressed?.Invoke(direction < 0 ? RunnerAction.MoveLeft : RunnerAction.MoveRight);
             lastHorizontalDirection = direction;
