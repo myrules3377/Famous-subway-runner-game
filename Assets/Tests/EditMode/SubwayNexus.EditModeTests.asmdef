@@ -1,0 +1,15 @@
+{
+  "name": "SubwayNexus.EditModeTests",
+  "rootNamespace": "SubwayNexus.Tests",
+  "references": ["SubwayNexus.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
