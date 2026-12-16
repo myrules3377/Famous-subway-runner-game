@@ -68,6 +68,9 @@ namespace SubwayNexus.Editor.Setup
             SurfaceMaterialController trackSurface = track.AddComponent<SurfaceMaterialController>();
             SerializedObject trackSurfaceSettings = new SerializedObject(trackSurface);
             trackSurfaceSettings.FindProperty("tint").colorValue = new Color(0.055f, 0.065f, 0.085f);
+            trackSurfaceSettings.FindProperty("metallic").floatValue = 0.68f;
+            trackSurfaceSettings.FindProperty("smoothness").floatValue = 0.82f;
+            trackSurfaceSettings.FindProperty("wetness").floatValue = 0.24f;
             trackSurfaceSettings.ApplyModifiedPropertiesWithoutUndo();
             CreateVisualRail("Left Rail", -3.15f);
             CreateVisualRail("Center Rail", 0f);
