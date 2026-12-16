@@ -23,7 +23,7 @@
 Use **Subway Nexus > Setup > Initialize Complete Project** to configure Android, create/register the Boot scene, generate the Runner scene and register it in Build Settings. The Runner scene includes:
 - Assets/Scenes/Runner.unity
 - Assets/Settings/RunnerTuning.asset
-- Game bootstrap, three-lane player, CharacterController, GameInput and follow camera
+- Game bootstrap, three-lane player, CharacterController, GameInput, pause/resume controller and follow camera
 - Track, metallic rail examples, obstacle examples, rail-grind zone and ramp-launch zone
 - Graphics quality, environment lighting, particle feedback and camera effects integration
 
@@ -33,7 +33,7 @@ The generated Runner scene is a functional greybox integration scene, not the fi
 - A / Left Arrow / Gamepad left stick: move left or right.
 - Space / Gamepad south button: jump.
 - Left Ctrl / Gamepad east button: slide.
-- Escape / Gamepad start: pause action event.
+- Escape / Gamepad start: pause/resume state transition and time-scale control.
 - Android touchscreen swipes: left/right lane change, up jump, down slide.
 
 ## Scene and movement conventions
@@ -43,7 +43,7 @@ Player forward is local +Z and lane movement is local X. Track lane spacing must
 1. Open the project in Unity 6.0.58f1 and allow package import to finish.
 2. Run **Subway Nexus > Setup > Initialize Complete Project**.
 3. Open Runner.unity and enter Play mode.
-4. Verify lane boundaries, jump landing, slide capsule restoration, rail entry/exit, ramp launch, obstacle responses, camera follow and pause input event wiring.
+4. Verify lane boundaries, jump landing, slide capsule restoration, rail entry/exit, ramp launch, obstacle responses, camera follow and pause/resume behavior (state transition and time scale).
 5. Verify Android touchscreen swipes and confirm short touches do not trigger actions.
 6. Run all EditMode tests.
 7. Build an Android development APK and test on a physical Android device.
