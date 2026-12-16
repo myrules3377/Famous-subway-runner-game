@@ -1,0 +1,63 @@
+name: Unity Validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-03-next-gen-graphics]
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unity-validation.yml"
+
+jobs:
+  unity-editmode-and-android:
+    name: Unity EditMode Tests and Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Unity license availability
+        id: license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity Editor tests and APK build were skipped because the UNITY_LICENSE repository secret is not configured."
+          fi
+
+      - name: Run Unity EditMode tests
+        if: steps.license.outputs.available == 'true'
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.58f1
+          testMode: EditMode
+          artifactsPath: artifacts/editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Android APK
+        if: steps.license.outputs.available == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.58f1
+          targetPlatform: Android
+          buildMethod: SubwayNexus.Editor.Build.AndroidBuildProfile.BuildAndroidApk
+          allowDirtyBuild: true
+
+      - name: Upload Android build output
+        if: steps.license.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: subway-nexus-android-apk
+          path: Builds/Android/*.apk
+          if-no-files-found: error
