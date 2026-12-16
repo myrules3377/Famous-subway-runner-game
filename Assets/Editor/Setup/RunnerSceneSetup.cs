@@ -52,7 +52,9 @@ namespace SubwayNexus.Editor.Setup
             track.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Assets/Art/Materials/Track_PBR.mat", new Color(0.055f, 0.065f, 0.085f), 0.68f, 0.82f, Color.black);
             track.AddComponent<SurfaceMaterialController>();
             CreateVisualRail("Left Rail", -3.15f);
+            CreateVisualRail("Center Rail", 0f);
             CreateVisualRail("Right Rail", 3.15f);
+            CreateStationVisualSet();
 
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Runner Player";
@@ -212,6 +214,59 @@ namespace SubwayNexus.Editor.Setup
             SerializedObject settings = new SerializedObject(specialZone);
             settings.FindProperty("zoneType").enumValueIndex = (int)type;
             settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void CreateStationVisualSet()
+        {
+            Material concrete = CreateMaterialAsset("Assets/Art/Materials/Station_Concrete.mat",
+                new Color(0.16f, 0.19f, 0.25f), 0.12f, 0.48f, Color.black);
+            Material trainPaint = CreateMaterialAsset("Assets/Art/Materials/Train_PBR.mat",
+                new Color(0.035f, 0.19f, 0.28f), 0.78f, 0.88f, Color.black);
+            Material glass = CreateMaterialAsset("Assets/Art/Materials/Train_Glass.mat",
+                new Color(0.012f, 0.035f, 0.055f), 0.35f, 0.96f, Color.black);
+            Material goldLight = CreateMaterialAsset("Assets/Art/Materials/Station_Gold_Emission.mat",
+                new Color(1f, 0.58f, 0.12f), 0.18f, 0.72f, new Color(1f, 0.38f, 0.06f));
+
+            GameObject train = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            train.name = "Metro Train - Visual Showcase";
+            train.transform.position = new Vector3(4.7f, 1.7f, 45f);
+            train.transform.localScale = new Vector3(2.35f, 3.4f, 52f);
+            train.GetComponent<Renderer>().sharedMaterial = trainPaint;
+            Object.DestroyImmediate(train.GetComponent<Collider>());
+
+            for (int i = 0; i < 10; i++)
+            {
+                GameObject window = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                window.name = "Train Window " + (i + 1);
+                window.transform.position = new Vector3(3.505f, 2.05f, 21f + i * 5.2f);
+                window.transform.localScale = new Vector3(0.035f, 1.05f, 3.7f);
+                window.GetComponent<Renderer>().sharedMaterial = glass;
+                Object.DestroyImmediate(window.GetComponent<Collider>());
+            }
+
+            for (int i = 0; i < 7; i++)
+            {
+                float z = 5f + i * 14f;
+                CreateSceneryCube("Station Left Column " + i, new Vector3(-6.1f, 2.8f, z),
+                    new Vector3(0.7f, 5.6f, 0.8f), concrete);
+                CreateSceneryCube("Station Right Column " + i, new Vector3(6.1f, 2.8f, z),
+                    new Vector3(0.7f, 5.6f, 0.8f), concrete);
+                CreateSceneryCube("Overhead Gold Light " + i, new Vector3(0f, 5.4f, z),
+                    new Vector3(7.5f, 0.08f, 0.18f), goldLight);
+            }
+
+            CreateSceneryCube("Station Back Wall", new Vector3(0f, 3.1f, 96f),
+                new Vector3(14f, 6.2f, 0.6f), concrete);
+        }
+
+        private static void CreateSceneryCube(string name, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject item = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            item.name = name;
+            item.transform.position = position;
+            item.transform.localScale = scale;
+            item.GetComponent<Renderer>().sharedMaterial = material;
+            Object.DestroyImmediate(item.GetComponent<Collider>());
         }
 
         private static void CreateVisualRail(string name, float x)
