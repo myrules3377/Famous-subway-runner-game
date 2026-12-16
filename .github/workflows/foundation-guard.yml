@@ -82,6 +82,8 @@ jobs:
         run: |
           grep -q 'SetQualityLevel' Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
           grep -q 'MaterialPropertyBlock' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
+          grep -q 'SetWetness' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
+          grep -q 'smoothnessId' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
           grep -q 'AmbientMode.Flat' Assets/Scripts/Runtime/Graphics/EnvironmentLightingController.cs
           grep -q 'ParticleSystemStopBehavior.StopEmitting' Assets/Scripts/Runtime/Graphics/RunnerVisualEffects.cs
           grep -q 'SmoothDamp' Assets/Scripts/Runtime/Graphics/CameraMotionEffects.cs
