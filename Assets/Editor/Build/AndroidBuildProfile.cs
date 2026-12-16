@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -13,8 +14,9 @@ namespace SubwayNexus.Editor.Build
         {
             var scenes = EditorBuildSettings.scenes;
             if (scenes == null || scenes.Length == 0)
-                throw new InvalidOperationException("Add the boot scene to Build Settings before building.");
+                throw new InvalidOperationException("Create the Boot scene using Subway Nexus > Setup > Create Boot Scene first.");
 
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
             var outputDirectory = System.IO.Path.Combine("Builds", "Android");
             System.IO.Directory.CreateDirectory(outputDirectory);
             var options = new BuildPlayerOptions
@@ -24,7 +26,7 @@ namespace SubwayNexus.Editor.Build
                 target = BuildTarget.Android,
                 options = BuildOptions.StrictMode
             };
-            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+
             var report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
                 throw new BuildFailedException($"Android build failed: {report.summary.result}");
