@@ -21,6 +21,7 @@ namespace SubwayNexus.Input
         private InputAction jump;
         private InputAction slide;
         private InputAction pause;
+        private int lastHorizontalDirection;
 
         private void Awake()
         {
@@ -51,8 +52,10 @@ namespace SubwayNexus.Input
         private void Update()
         {
             if (move == null) return;
-            if (MoveAxis.x < -0.5f) ActionPressed?.Invoke(RunnerAction.MoveLeft);
-            else if (MoveAxis.x > 0.5f) ActionPressed?.Invoke(RunnerAction.MoveRight);
+            var direction = MoveAxis.x < -0.5f ? -1 : MoveAxis.x > 0.5f ? 1 : 0;
+            if (direction != 0 && direction != lastHorizontalDirection)
+                ActionPressed?.Invoke(direction < 0 ? RunnerAction.MoveLeft : RunnerAction.MoveRight);
+            lastHorizontalDirection = direction;
         }
 
         private void OnDestroy() { actionMap?.Dispose(); }
