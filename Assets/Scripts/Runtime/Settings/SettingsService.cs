@@ -32,7 +32,7 @@ namespace SubwayNexus.Settings
 
         public void UpdateGraphicsQuality(int level)
         {
-            Current.graphicsQuality = Mathf.Max(0, level);
+            Current.graphicsQuality = Mathf.Clamp(level, 0, 2);
             Apply(Current);
             saveService.Save();
         }
