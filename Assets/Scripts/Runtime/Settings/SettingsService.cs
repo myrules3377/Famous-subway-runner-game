@@ -22,6 +22,7 @@ namespace SubwayNexus.Settings
             if (graphicsController != null)
             {
                 graphicsController.SetQualityTier(settings.graphicsQuality);
+                settings.graphicsQuality = graphicsController.ActiveTier;
                 return;
             }
 
