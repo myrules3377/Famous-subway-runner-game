@@ -25,3 +25,13 @@ Android is the initial target. URP is the render pipeline. Input System is the p
 
 ## Scene setup
 Create a scene named Boot, add an empty GameObject named GameBootstrap, attach GameBootstrap, and add the scene to Build Settings. Later phases add gameplay scenes and presentation.
+
+
+## Gameplay movement layer (Phase 02)
+- RunnerMovementController owns lane, forward speed, vertical motion, slide capsule, and special movement state.
+- RunnerTuning is a ScriptableObject configuration asset; gameplay values are not scattered through the controller.
+- LaneMath is a pure helper for three-lane bounds and local lane positions.
+- RunnerObstacle and RunnerObstacleTrigger provide collision-contact and trigger-based obstacle reactions.
+- RunnerSpecialZone connects authored rail-grind and ramp trigger volumes to the runner.
+- RunnerCameraFollow is a late-update camera rig with configurable smoothing.
+- The controller consumes IRunnerInput and does not depend directly on keyboard or touch input devices.
