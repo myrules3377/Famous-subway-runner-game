@@ -1,5 +1,6 @@
 using UnityEngine;
 using SubwayNexus.Save;
+using SubwayNexus.Graphics;
 
 namespace SubwayNexus.Settings
 {
@@ -16,11 +17,17 @@ namespace SubwayNexus.Settings
             AudioListener.volume = settings.masterVolume;
 
             // Quality level indices depend on the project's configured quality tiers.
+            settings.graphicsQuality = Mathf.Clamp(settings.graphicsQuality, 0, 2);
+            var graphicsController = Object.FindFirstObjectByType<GraphicsQualityController>();
+            if (graphicsController != null)
+            {
+                graphicsController.SetQualityTier(settings.graphicsQuality);
+                return;
+            }
+
             var availableLevels = QualitySettings.names.Length;
-            var maxLevel = Mathf.Max(0, availableLevels - 1);
-            settings.graphicsQuality = Mathf.Clamp(settings.graphicsQuality, 0, maxLevel);
             if (availableLevels > 0)
-                QualitySettings.SetQualityLevel(settings.graphicsQuality, true);
+                QualitySettings.SetQualityLevel(Mathf.Clamp(settings.graphicsQuality, 0, availableLevels - 1), true);
         }
 
         public void UpdateMasterVolume(float value)
