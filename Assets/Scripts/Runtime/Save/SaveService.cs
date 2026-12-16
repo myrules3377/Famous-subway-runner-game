@@ -39,8 +39,7 @@ namespace SubwayNexus.Save
                     return created;
                 }
 
-                var loaded = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                if (loaded == null) throw new InvalidDataException("Save file contained no data.");
+                var loaded = DeserializeSave(File.ReadAllText(SavePath));
                 Current = loaded;
                 Current.Normalize();
                 SaveLoaded?.Invoke();
@@ -60,13 +59,24 @@ namespace SubwayNexus.Save
             }
         }
 
+        private static SaveData DeserializeSave(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                throw new InvalidDataException("Save file is empty.");
+            string trimmed = json.Trim();
+            if (trimmed[0] != '{' || trimmed[trimmed.Length - 1] != '}')
+                throw new InvalidDataException("Save file is not a complete JSON object.");
+            var data = JsonUtility.FromJson<SaveData>(trimmed);
+            if (data == null) throw new InvalidDataException("Save file contained no data.");
+            return data;
+        }
+
         private bool TryRestoreBackup()
         {
             try
             {
                 if (!File.Exists(BackupPath)) return false;
-                var recovered = JsonUtility.FromJson<SaveData>(File.ReadAllText(BackupPath));
-                if (recovered == null) return false;
+                var recovered = DeserializeSave(File.ReadAllText(BackupPath));
                 recovered.Normalize();
                 Current = recovered;
                 File.Copy(BackupPath, SavePath, true);
