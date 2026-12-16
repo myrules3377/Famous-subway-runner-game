@@ -10,7 +10,7 @@
 - Global URP post-processing: restrained bloom, vignette and color adjustments.
 
 ## Generated scene integration
-**Subway Nexus > Setup > Initialize Complete Project** creates the playable Runner scene and connects the graphics systems. The scene includes a representative metallic metro train, dark glass windows, station columns, illuminated trim, three rail strips, reusable PBR material assets, an animated day/night light cycle, a global Volume Profile, camera post-processing support and low-overdraw particle systems.
+**Subway Nexus > Setup > Initialize Complete Project** creates and activates a persistent URP pipeline asset, clears per-quality pipeline overrides so every tier inherits URP, creates the playable Runner scene and connects the graphics systems. The scene includes a representative metallic metro train, dark glass windows, station columns, illuminated trim, three rail strips, reusable PBR material assets, an animated day/night light cycle, a global Volume Profile, camera post-processing support and low-overdraw particle systems.
 
 ## Mobile performance policy
 - Prefer a stable 60 FPS target where device capability allows; adaptive low tier targets 30 FPS.
