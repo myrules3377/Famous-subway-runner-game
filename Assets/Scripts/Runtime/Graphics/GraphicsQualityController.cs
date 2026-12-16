@@ -1,4 +1,5 @@
 using UnityEngine;
+using SubwayNexus.Bootstrap;
 namespace SubwayNexus.Graphics
 {
     public sealed class GraphicsQualityController : MonoBehaviour
@@ -22,7 +23,10 @@ namespace SubwayNexus.Graphics
         private void Awake()
         {
             QualitySettings.vSyncCount = 0;
-            activeTier = Mathf.Clamp(startingQualityTier, 0, 2);
+            int savedTier = GameBootstrap.Instance != null && GameBootstrap.Instance.SaveService != null
+                ? GameBootstrap.Instance.SaveService.Current.Settings.graphicsQuality
+                : startingQualityTier;
+            activeTier = Mathf.Clamp(savedTier, 0, 2);
             ApplyTier();
         }
 
