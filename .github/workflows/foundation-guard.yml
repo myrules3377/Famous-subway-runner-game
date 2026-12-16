@@ -44,6 +44,7 @@ jobs:
           test -f Assets/Scripts/Runtime/Graphics/GraphicsGameplayBridge.cs
           test -f Assets/Scripts/Runtime/Input/RunnerGestureMath.cs
           test -f Assets/Tests/EditMode/RunnerGestureMathTests.cs
+          test -f Assets/Tests/EditMode/GraphicsQualityControllerTests.cs
           test -f Docs/PHASE_03_GRAPHICS.md
       - name: Validate package and assembly JSON
         run: |
@@ -83,3 +84,5 @@ jobs:
           grep -q 'CreateParticleEffect' Assets/Editor/Setup/RunnerSceneSetup.cs
           grep -q 'TryClassifySwipe' Assets/Scripts/Runtime/Input/GameInput.cs
           grep -q 'TryRestoreBackup' Assets/Scripts/Runtime/Save/SaveService.cs
+          grep -q 'renderPostProcessing' Assets/Editor/Setup/RunnerSceneSetup.cs
+          grep -q 'SetQualityTier' Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
