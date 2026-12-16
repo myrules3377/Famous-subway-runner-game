@@ -102,7 +102,6 @@ namespace SubwayNexus.Save
                     {
                         ReplaceWithRecoverableMoves(temporaryPath, backupPath);
                     }
-                    if (File.Exists(backupPath)) File.Delete(backupPath);
                 }
 
                 SaveWritten?.Invoke();
