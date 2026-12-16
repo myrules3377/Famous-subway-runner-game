@@ -18,20 +18,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check Unity license availability
-        id: license
+      - name: Require Unity license
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: |
-          if [ -n "$UNITY_LICENSE" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Unity Editor tests and APK build were skipped because the UNITY_LICENSE repository secret is not configured."
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Unity validation cannot run: configure the UNITY_LICENSE repository Actions secret with a valid Unity license file."
+            exit 1
           fi
 
       - name: Run Unity EditMode tests
-        if: steps.license.outputs.available == 'true'
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -43,7 +39,6 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Android APK
-        if: steps.license.outputs.available == 'true'
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -55,7 +50,6 @@ jobs:
           allowDirtyBuild: true
 
       - name: Upload Android build output
-        if: steps.license.outputs.available == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: subway-nexus-android-apk
