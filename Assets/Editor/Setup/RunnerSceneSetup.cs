@@ -34,7 +34,8 @@ namespace SubwayNexus.Editor.Setup
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             GameObject bootstrap = new GameObject("Game Bootstrap");
             bootstrap.AddComponent<GameBootstrap>();
-            bootstrap.AddComponent<GraphicsQualityController>();
+            GameObject graphicsManager = new GameObject("Graphics Quality Manager");
+            graphicsManager.AddComponent<GraphicsQualityController>();
 
             GameObject environment = new GameObject("Environment Lighting");
             EnvironmentLightingController lighting = environment.AddComponent<EnvironmentLightingController>();
