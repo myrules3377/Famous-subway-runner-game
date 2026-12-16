@@ -236,7 +236,6 @@ namespace SubwayNexus.Editor.Setup
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 22f;
             shape.radius = 0.12f;
-            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             return particles;
         }
 
