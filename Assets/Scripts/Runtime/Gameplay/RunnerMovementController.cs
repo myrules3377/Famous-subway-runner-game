@@ -7,6 +7,7 @@ namespace SubwayNexus.Gameplay {
 public sealed class RunnerMovementController:MonoBehaviour {
 public event Action<int> LaneChanged;
 public event Action Jumped,SlideStarted,SlideEnded,RampLaunched;
+public event Action<float> Impacted;
 public event Action<bool> RailGrindChanged;
 [SerializeField] private RunnerTuning tuning;
 [SerializeField] private MonoBehaviour inputSource;
@@ -60,5 +61,5 @@ RestoreCapsule();isSliding=false;slideRoutine=null;SlideEnded?.Invoke();
 private void RestoreCapsule(){if(controller==null)return;controller.height=baseHeight;controller.center=baseCenter;isSliding=false;if(animator!=null)animator.SetBool(SlideHash,false);}
 private void UpdateAnimator(){if(animator==null)return;animator.SetBool(RunHash,autoRun&&movementEnabled);animator.SetBool(GrindHash,isGrinding);}
 private void OnControllerColliderHit(ControllerColliderHit hit){RunnerObstacle obstacle=hit.collider.GetComponentInParent<RunnerObstacle>();if(obstacle!=null)obstacle.OnRunnerCollision(this);}
-public void ApplyStumble(float reducedSpeed){currentSpeed=Mathf.Max(0f,currentSpeed-Mathf.Max(0f,reducedSpeed));}
+public void ApplyStumble(float reducedSpeed){float impact=Mathf.Max(0f,reducedSpeed);currentSpeed=Mathf.Max(0f,currentSpeed-impact);Impacted?.Invoke(impact);}
 } }
