@@ -27,6 +27,7 @@ namespace SubwayNexus.Graphics
             movement.SlideStarted += OnSlideStarted;
             movement.SlideEnded += OnSlideEnded;
             movement.RailGrindChanged += OnRailGrindChanged;
+            movement.Impacted += OnImpacted;
             if (visualEffects != null) visualEffects.SetRunning(true);
         }
 
@@ -38,6 +39,7 @@ namespace SubwayNexus.Graphics
                 movement.SlideStarted -= OnSlideStarted;
                 movement.SlideEnded -= OnSlideEnded;
                 movement.RailGrindChanged -= OnRailGrindChanged;
+                movement.Impacted -= OnImpacted;
             }
             if (visualEffects != null)
             {
@@ -57,5 +59,10 @@ namespace SubwayNexus.Graphics
         private void OnSlideStarted() => visualEffects?.SetSliding(true);
         private void OnSlideEnded() => visualEffects?.SetSliding(false);
         private void OnRailGrindChanged(bool active) => visualEffects?.SetRailGrinding(active);
+        private void OnImpacted(float strength)
+        {
+            visualEffects?.PlayImpact(strength);
+            cameraEffects?.AddImpactKick();
+        }
     }
 }
