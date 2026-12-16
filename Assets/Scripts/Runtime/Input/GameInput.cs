@@ -16,6 +16,7 @@ namespace SubwayNexus.Input
     {
         public event Action<RunnerAction> ActionPressed;
         public Vector2 MoveAxis { get; private set; }
+
         private InputActionMap actionMap;
         private InputAction move;
         private InputAction jump;
@@ -27,18 +28,27 @@ namespace SubwayNexus.Input
         {
             actionMap = new InputActionMap("Runner");
             move = actionMap.AddAction("Move", InputActionType.Value, expectedControlType: "Vector2");
+
+            // Separate composites avoid duplicate part names while supporting both key layouts.
             move.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w").With("Up", "<Keyboard>/upArrow")
-                .With("Down", "<Keyboard>/s").With("Down", "<Keyboard>/downArrow")
-                .With("Left", "<Keyboard>/a").With("Left", "<Keyboard>/leftArrow")
-                .With("Right", "<Keyboard>/d").With("Right", "<Keyboard>/rightArrow");
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/rightArrow");
             move.AddBinding("<Gamepad>/leftStick");
+
             jump = actionMap.AddAction("Jump", InputActionType.Button);
             jump.AddBinding("<Keyboard>/space").AddBinding("<Gamepad>/buttonSouth");
             slide = actionMap.AddAction("Slide", InputActionType.Button);
             slide.AddBinding("<Keyboard>/leftCtrl").AddBinding("<Gamepad>/buttonEast");
             pause = actionMap.AddAction("Pause", InputActionType.Button);
             pause.AddBinding("<Keyboard>/escape").AddBinding("<Gamepad>/start");
+
             move.performed += context => MoveAxis = context.ReadValue<Vector2>();
             move.canceled += _ => MoveAxis = Vector2.zero;
             jump.performed += _ => ActionPressed?.Invoke(RunnerAction.Jump);
@@ -47,7 +57,12 @@ namespace SubwayNexus.Input
         }
 
         private void OnEnable() { actionMap?.Enable(); }
-        private void OnDisable() { actionMap?.Disable(); }
+        private void OnDisable()
+        {
+            actionMap?.Disable();
+            MoveAxis = Vector2.zero;
+            lastHorizontalDirection = 0;
+        }
 
         private void Update()
         {
