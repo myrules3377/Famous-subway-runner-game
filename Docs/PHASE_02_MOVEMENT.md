@@ -28,6 +28,7 @@ This is a functional greybox integration scene for validating movement. It is no
 - Space / Gamepad south button: jump.
 - Left Ctrl / Gamepad east button: slide.
 - Escape / Gamepad start: pause action event.
+- Android touchscreen: swipe left/right to change lanes, swipe up to jump, swipe down to slide. A configurable pixel threshold prevents small accidental movements.
 
 ## Scene and movement conventions
 Player forward is local +Z and lane movement is local X. Track lane spacing must match RunnerTuning.laneWidth. The runner root needs a CharacterController. Obstacles use trigger colliders with RunnerObstacleTrigger; rail and ramp volumes use RunnerSpecialZone. Optional Animator parameters are only written when an Animator is assigned.
@@ -37,7 +38,8 @@ Player forward is local +Z and lane movement is local X. Track lane spacing must
 2. Run the one-click playable scene setup.
 3. Open Runner.unity and enter Play mode.
 4. Verify lane boundaries, jump landing, slide capsule restoration, rail entry/exit, ramp launch, obstacle responses, camera follow and pause input event wiring.
-5. Run all EditMode tests.
-6. Build an Android development APK and test on a physical Android device.
+5. Verify touchscreen swipes on Android (left/right lane changes, up jump, down slide) and confirm short touches do not trigger actions.
+6. Run all EditMode tests.
+7. Build an Android development APK and test on a physical Android device.
 
 The repository guard validates source presence, JSON, metadata and movement contracts. It does not substitute for Unity compilation, EditMode execution, Android build or device testing.
