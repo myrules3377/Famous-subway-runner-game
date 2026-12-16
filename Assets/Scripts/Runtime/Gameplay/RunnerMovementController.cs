@@ -25,6 +25,7 @@ public int CurrentLane=>lane;
 public float CurrentSpeed=>currentSpeed;
 public bool IsSliding=>isSliding;
 public bool IsGrinding=>isGrinding;
+public bool MovementEnabled=>movementEnabled;
 private static readonly int RunHash=Animator.StringToHash("Run"),JumpHash=Animator.StringToHash("Jump"),SlideHash=Animator.StringToHash("Slide"),GrindHash=Animator.StringToHash("Grind");
 private void Awake(){
 controller=GetComponent<CharacterController>(); baseHeight=controller.height;baseCenter=controller.center;
