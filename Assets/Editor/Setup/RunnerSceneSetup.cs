@@ -79,6 +79,7 @@ namespace SubwayNexus.Editor.Setup
             characterController.radius = 0.42f;
             characterController.center = Vector3.up;
             player.AddComponent<GameInput>();
+            player.AddComponent<RunnerPauseController>();
             RunnerMovementController movement = player.AddComponent<RunnerMovementController>();
             SerializedObject movementSettings = new SerializedObject(movement);
             movementSettings.FindProperty("tuning").objectReferenceValue = tuning;
