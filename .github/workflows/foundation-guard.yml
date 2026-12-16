@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Unity project structure
+      - name: Validate required Unity project structure
         run: |
           test -f ProjectSettings/ProjectVersion.txt
           test -f Packages/manifest.json
@@ -21,7 +21,11 @@ jobs:
           test -f Assets/Scripts/Runtime/Input/GameInput.cs
           test -f Assets/Editor/Build/AndroidBuildProfile.cs
           test -f Assets/Editor/Setup/FoundationSceneSetup.cs
+          test -f Assets/Editor/Setup/AndroidProjectConfigurator.cs
+          test -f Assets/Editor/Setup/ProjectInitializer.cs
           test -f Assets/Tests/EditMode/GameStateMachineTests.cs
+          test -f Assets/Tests/EditMode/SaveDataTests.cs
+          test -f Assets/Tests/EditMode/GameEventBusTests.cs
       - name: Validate package and assembly JSON
         run: |
           python3 - <<'PY'
@@ -32,3 +36,9 @@ jobs:
               json.loads(path.read_text(encoding="utf-8"))
               print(f"VALID JSON: {path}")
           PY
+      - name: Validate Unity project metadata
+        run: |
+          grep -q '^m_EditorVersion: 6000.0.58f1$' ProjectSettings/ProjectVersion.txt
+          grep -q 'com.unity.render-pipelines.universal' Packages/manifest.json
+          grep -q 'com.unity.inputsystem' Packages/manifest.json
+          grep -q 'SubwayNexus.Runtime' Assets/Scripts/Runtime/SubwayNexus.Runtime.asmdef
