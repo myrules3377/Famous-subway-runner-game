@@ -49,8 +49,8 @@ public void SetRailGrinding(bool active){if(isGrinding==active)return;isGrinding
 public void LaunchFromRamp(){if(!movementEnabled||tuning==null)return;verticalVelocity=tuning.rampLaunchImpulse;RampLaunched?.Invoke();if(animator!=null)animator.SetTrigger(JumpHash);}
 private void OnActionPressed(RunnerAction action){if(!movementEnabled||tuning==null)return;switch(action){case RunnerAction.MoveLeft:ChangeLane(-1);break;case RunnerAction.MoveRight:ChangeLane(1);break;case RunnerAction.Jump:TryJump();break;case RunnerAction.Slide:TrySlide();break;}}
 public void ChangeLane(int direction){int next=LaneMath.StepLane(lane,direction);if(next==lane)return;lane=next;LaneChanged?.Invoke(lane);}
-public void TryJump(){if(!controller.isGrounded||isSliding||!movementEnabled)return;verticalVelocity=Mathf.Sqrt(2f*tuning.gravity*tuning.jumpHeight);Jumped?.Invoke();if(animator!=null)animator.SetTrigger(JumpHash);}
-public void TrySlide(){if(!controller.isGrounded||isSliding||!movementEnabled)return;if(slideRoutine!=null)StopCoroutine(slideRoutine);slideRoutine=StartCoroutine(SlideRoutine());}
+public void TryJump(){if(tuning==null||!controller.isGrounded||isSliding||!movementEnabled)return;verticalVelocity=Mathf.Sqrt(2f*tuning.gravity*tuning.jumpHeight);Jumped?.Invoke();if(animator!=null)animator.SetTrigger(JumpHash);}
+public void TrySlide(){if(tuning==null||!controller.isGrounded||isSliding||!movementEnabled)return;if(slideRoutine!=null)StopCoroutine(slideRoutine);slideRoutine=StartCoroutine(SlideRoutine());}
 private IEnumerator SlideRoutine(){
 isSliding=true;controller.height=baseHeight*tuning.slideHeightRatio;
 controller.center=new Vector3(baseCenter.x,baseCenter.y-(baseHeight-controller.height)*0.5f,baseCenter.z);
