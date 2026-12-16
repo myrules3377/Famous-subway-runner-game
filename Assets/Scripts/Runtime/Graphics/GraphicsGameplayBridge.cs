@@ -51,6 +51,8 @@ namespace SubwayNexus.Graphics
 
         private void Update()
         {
+            if (cameraEffects == null && Camera.main != null)
+                cameraEffects = Camera.main.GetComponent<CameraMotionEffects>();
             if (movement == null || cameraEffects == null) return;
             cameraEffects.SetSpeed01(movement.CurrentSpeed / Mathf.Max(1f, referenceSpeed));
         }
