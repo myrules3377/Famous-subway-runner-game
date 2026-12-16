@@ -1,21 +1,30 @@
 # SUBWAY NEXUS
 
-A premium, original 3D endless-runner for Android. The project is built with Unity 6, URP package foundations, and the Unity Input System.
+A premium, original 3D endless-runner for Android, built with Unity 6 and URP.
 
-## Project setup
-1. Open this repository with Unity 6.0.58f1.
-2. Allow Unity Package Manager to resolve Packages/manifest.json.
-3. In the Unity Editor, run **Subway Nexus → Setup → Create Boot Scene**.
-4. The setup command creates Assets/Scenes/Boot.unity and registers it in Build Settings.
-5. Use **Subway Nexus → Build → Android APK** to create Builds/Android/SubwayNexus.apk after Android Build Support is installed.
+## Open and initialize
+1. Open the repository folder with **Unity 6.0.58f1**.
+2. Let Unity Package Manager resolve the packages in `Packages/manifest.json`.
+3. In Unity, run **Subway Nexus → Setup → Initialize Complete Project**.
+4. This configures Android player settings and creates the `Boot` scene with the application bootstrap registered in Build Settings.
+5. Install Android Build Support (SDK, NDK, and OpenJDK) through Unity Hub.
+6. Run **Subway Nexus → Build → Android APK** to create `Builds/Android/SubwayNexus.apk`.
 
-## Architecture
-See Docs/ARCHITECTURE.md for runtime ownership, state flow, persistence, and platform direction. Phase acceptance criteria are recorded in Docs/PHASE_01_ACCEPTANCE.md.
+## Foundation architecture
+- Bootstrap owns application services and survives scene changes.
+- A validated state machine controls application/game flow.
+- Device input is translated into runner actions through the Input System.
+- Offline player data is stored as schema-versioned JSON with recoverable file replacement.
+- Centralized settings apply audio and quality configuration.
+- A typed event bus supports decoupled runtime systems.
+- Opt-in diagnostics report averaged FPS and allocated memory.
+- EditMode tests cover state transitions, save-data normalization, and event messaging.
+
+See [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md) and [Docs/PHASE_01_ACCEPTANCE.md](Docs/PHASE_01_ACCEPTANCE.md).
 
 ## Development principles
-- Build features as modular systems with clear ownership.
-- Keep gameplay independent from device-specific input.
-- Persist player progress locally and support offline startup.
-- Validate state transitions and save data.
-- Scale rendering quality to the Android device.
-- Use original art, characters, audio, and UI; do not copy protected game assets.
+- Modular systems with clear ownership.
+- Offline-first startup and local progress persistence.
+- Scalable rendering quality for different Android devices.
+- Automated repository structure and configuration checks.
+- Original art, characters, audio, and UI; no copied protected game assets.
