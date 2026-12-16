@@ -23,6 +23,9 @@ namespace SubwayNexus.Input
         private InputAction slide;
         private InputAction pause;
         private int lastHorizontalDirection;
+        [SerializeField, Min(20f)] private float swipeThresholdPixels = 64f;
+        private Vector2 touchStartPosition;
+        private bool trackingTouch;
 
         private void Awake()
         {
@@ -64,15 +67,45 @@ namespace SubwayNexus.Input
             actionMap?.Disable();
             MoveAxis = Vector2.zero;
             lastHorizontalDirection = 0;
+            trackingTouch = false;
         }
 
         private void Update()
         {
+            ProcessTouchGestures();
             if (move == null) return;
             int direction = MoveAxis.x < -0.5f ? -1 : MoveAxis.x > 0.5f ? 1 : 0;
             if (direction != 0 && direction != lastHorizontalDirection)
                 ActionPressed?.Invoke(direction < 0 ? RunnerAction.MoveLeft : RunnerAction.MoveRight);
             lastHorizontalDirection = direction;
+        }
+
+        private void ProcessTouchGestures()
+        {
+            var screen = Touchscreen.current;
+            if (screen == null) return;
+            var touch = screen.primaryTouch;
+            if (touch.press.wasPressedThisFrame)
+            {
+                touchStartPosition = touch.position.ReadValue();
+                trackingTouch = true;
+                return;
+            }
+            if (!trackingTouch) return;
+            if (touch.press.isPressed)
+            {
+                Vector2 current = touch.position.ReadValue();
+                Vector2 delta = current - touchStartPosition;
+                if (delta.sqrMagnitude >= swipeThresholdPixels * swipeThresholdPixels)
+                {
+                    if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
+                        ActionPressed?.Invoke(delta.x < 0f ? RunnerAction.MoveLeft : RunnerAction.MoveRight);
+                    else
+                        ActionPressed?.Invoke(delta.y > 0f ? RunnerAction.Jump : RunnerAction.Slide);
+                    trackingTouch = false;
+                }
+            }
+            if (touch.press.wasReleasedThisFrame) trackingTouch = false;
         }
 
         private void OnDestroy() { actionMap?.Dispose(); }
