@@ -4,13 +4,14 @@
 - GraphicsQualityController: low/medium/high runtime tiers, frame-rate target, shadow distance/resolution, LOD bias, anti-aliasing policy and conservative adaptive sampling. The low tier targets 30 FPS; higher tiers target the configured 60 FPS where supported.
 - EnvironmentLightingController: normalized day cycle, directional light color/intensity, ambient tint and exponential fog.
 - SurfaceMaterialController: per-renderer tint/emission, metallic, smoothness and wet-surface response through MaterialPropertyBlock, avoiding per-renderer material instances.
+- NeonPulse.shader: lightweight URP forward shader with animated emission and a Fresnel rim for cyan rail accents and station lighting.
 - RunnerVisualEffects: running dust, jump burst, slide sparks, rail sparks and impact burst hooks.
 - GraphicsGameplayBridge: connects runner movement events to particles and camera feedback.
 - CameraMotionEffects: smooth speed-based FOV and decaying impact kick.
 - Global URP post-processing: restrained bloom, vignette and color adjustments.
 
 ## Generated scene integration
-**Subway Nexus > Setup > Initialize Complete Project** creates and activates a persistent URP pipeline asset, clears per-quality pipeline overrides so every tier inherits URP, creates the playable Runner scene and connects the graphics systems. The scene includes a representative metallic metro train, dark glass windows, station columns, illuminated trim, three rail strips, reusable PBR material assets, an animated day/night light cycle, a global Volume Profile, camera post-processing support, low-overdraw particle systems and a restrained wet-metal track finish.
+**Subway Nexus > Setup > Initialize Complete Project** creates and activates a persistent URP pipeline asset, clears per-quality pipeline overrides so every tier inherits URP, creates the playable Runner scene and connects the graphics systems. The scene includes a representative metallic metro train, dark glass windows, station columns, illuminated trim, three rail strips, reusable PBR material assets, an animated day/night light cycle, a global Volume Profile, camera post-processing support, low-overdraw particle systems and a restrained wet-metal track finish and animated cyan/gold emissive shader accents.
 
 ## Mobile performance policy
 - Prefer a stable 60 FPS target where device capability allows; adaptive low tier targets 30 FPS.
@@ -28,4 +29,4 @@
 6. Profile low, medium and high tiers on target Android hardware and confirm readable visuals and stable frame pacing.
 
 ## Remaining production-art boundary
-The generated scene and assets provide a connected graphics foundation and representative visual pass. Bespoke Shader Graph effects, detailed production train/station meshes, authored texture sets, final character art, final environment lighting per city and physical-device visual profiling remain part of the later art/world production work. They must not be claimed as complete by this phase's source checks alone.
+The generated scene and assets provide a connected graphics foundation and representative visual pass. Advanced multi-pass Shader Graph materials, detailed production train/station meshes, authored texture sets, final character art, final environment lighting per city and physical-device visual profiling remain part of the later art/world production work. They must not be claimed as complete by this phase's source checks alone.
