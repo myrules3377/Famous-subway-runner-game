@@ -90,6 +90,7 @@ namespace SubwayNexus.Save
                 }
                 else
                 {
+                    if (File.Exists(backupPath)) File.Delete(backupPath);
                     try
                     {
                         File.Replace(temporaryPath, SavePath, backupPath);
