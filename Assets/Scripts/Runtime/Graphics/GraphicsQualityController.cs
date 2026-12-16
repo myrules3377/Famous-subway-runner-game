@@ -22,7 +22,10 @@ namespace SubwayNexus.Graphics
         private void Awake()
         {
             QualitySettings.vSyncCount = 0;
-            activeTier = Mathf.Clamp(startingQualityTier, 0, 2);
+            int availableLevels = QualitySettings.names.Length;
+            activeTier = availableLevels > 1
+                ? Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, 2)
+                : Mathf.Clamp(startingQualityTier, 0, 2);
             ApplyTier();
         }
 
