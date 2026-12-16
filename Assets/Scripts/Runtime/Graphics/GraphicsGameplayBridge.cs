@@ -29,7 +29,7 @@ namespace SubwayNexus.Graphics
             movement.RailGrindChanged += OnRailGrindChanged;
             movement.Impacted += OnImpacted;
             movement.MovementEnabledChanged += OnMovementEnabledChanged;
-            if (visualEffects != null) visualEffects.SetRunning(true);
+            if (visualEffects != null) visualEffects.SetRunning(movement.MovementEnabled);
         }
 
         private void OnDisable()
