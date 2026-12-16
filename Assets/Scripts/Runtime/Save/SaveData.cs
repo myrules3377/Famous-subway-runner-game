@@ -44,7 +44,7 @@ namespace SubwayNexus.Save
             masterVolume = Mathf.Clamp01(masterVolume);
             musicVolume = Mathf.Clamp01(musicVolume);
             sfxVolume = Mathf.Clamp01(sfxVolume);
-            graphicsQuality = Mathf.Clamp(graphicsQuality, 0, 3);
+            graphicsQuality = Mathf.Clamp(graphicsQuality, 0, 2);
         }
     }
 }
