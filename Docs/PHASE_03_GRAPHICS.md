@@ -1,39 +1,31 @@
-# Phase 03 — Next-Generation Graphics Foundation
+# Phase 03 — Next-Generation Graphics
 
-## Runtime systems
-- GraphicsQualityController: target frame rate, safe quality-level selection and optional conservative adaptive quality sampling.
+## Integrated runtime systems
+- GraphicsQualityController: low/medium/high runtime tiers, frame-rate target, shadow distance/resolution, LOD bias, anti-aliasing policy and conservative adaptive sampling. The low tier targets 30 FPS; higher tiers target the configured 60 FPS where supported.
 - EnvironmentLightingController: normalized day cycle, directional light color/intensity, ambient tint and exponential fog.
-- SurfaceMaterialController: per-renderer tint/emission through MaterialPropertyBlock, avoiding material instances.
-- RunnerVisualEffects: optional particle hooks for running dust, jump, slide, rail grind and impact.
-- CameraMotionEffects: smooth, clamped field-of-view response for speed and impact feedback.
+- SurfaceMaterialController: per-renderer tint/emission through MaterialPropertyBlock, avoiding per-renderer material instances.
+- RunnerVisualEffects: running dust, jump burst, slide sparks, rail sparks and impact burst hooks.
+- GraphicsGameplayBridge: connects runner movement events to particles and camera feedback.
+- CameraMotionEffects: smooth speed-based FOV and decaying impact kick.
+- Global URP post-processing: restrained bloom, vignette and color adjustments.
 
-## Unity scene integration
-1. Add GraphicsQualityController to the persistent bootstrap or a scene-level graphics manager.
-2. Add EnvironmentLightingController to an environment root and assign the directional sun.
-3. Add SurfaceMaterialController only to renderers whose shader exposes the configured color/emission properties. URP Lit commonly uses _BaseColor and _EmissionColor.
-4. Assign pre-authored, low-overdraw particle systems to RunnerVisualEffects.
-5. Add CameraMotionEffects to the gameplay camera. Call SetSpeed01 from the runner speed ratio and AddImpactKick on a non-fatal impact.
-
-## Visual authoring targets
-- URP Lit materials with PBR metallic/smoothness maps for trains, rails and wet surfaces.
-- Shader Graph effects for restrained neon accents, animated emissive signage and puddle response.
-- Baked lighting for static station geometry; realtime shadows reserved for the player, trains and key moving props.
-- Fog and post-processing volumes tuned per environment, with a lower-cost mobile profile.
-- Particle effects use pooled systems, short lifetimes and restrained overdraw.
+## Generated scene integration
+**Subway Nexus > Setup > Initialize Complete Project** creates the playable Runner scene and connects the graphics systems. It generates reusable PBR material assets for the track, rails, obstacles and cyan emissive accents, a global Volume Profile, camera post-processing support and low-overdraw particle systems.
 
 ## Mobile performance policy
-- Keep a stable 60 FPS target where device capability allows; quality tiers must offer 30 FPS fallback.
+- Prefer a stable 60 FPS target where device capability allows; adaptive low tier targets 30 FPS.
 - Prefer shared materials, MaterialPropertyBlock, baked lighting, LODs, occlusion culling and GPU instancing.
-- Avoid full-screen transparent layers, excessive bloom, high-cost realtime reflections and too many shadow-casting lights.
-- Adaptive quality is opt-in and changes only after repeated samples to avoid oscillation.
+- Keep bloom restrained and avoid full-screen transparent layers, expensive realtime reflections and excessive shadow-casting lights.
+- Adaptive quality changes only after repeated FPS samples to avoid rapid oscillation.
+- Profile on representative low-, mid- and high-tier Android hardware before choosing release defaults.
 
 ## Verification checklist
 1. Open with Unity 6.0.58f1 and allow URP packages to resolve.
-2. Compile runtime and editor assemblies.
-3. Add each controller to a test scene and verify missing optional references are safe.
-4. Confirm shader property names on each assigned material.
-5. Profile low, medium and high quality tiers on target Android hardware.
-6. Verify visual effects and camera FOV changes remain subtle and preserve player readability.
+2. Run the complete project setup and inspect generated material/profile assets.
+3. Compile runtime and editor assemblies.
+4. Verify lighting, fog, global Volume, PBR materials and post-processing in Game view.
+5. Trigger jump, slide, rail grind and obstacle impact to verify particles and camera response.
+6. Profile low, medium and high tiers on target Android hardware and confirm readable visuals and stable frame pacing.
 
-## Scope boundary
-These scripts are reusable graphics foundations. They do not claim that final Shader Graph assets, production environment art, authored particle prefabs, post-processing profiles or physical-device visual profiling are complete.
+## Remaining production-art boundary
+The generated scene and assets provide a connected graphics foundation and representative visual pass. Bespoke Shader Graph effects, detailed production train/station meshes, authored texture sets, final character art, final environment lighting per city and physical-device visual profiling remain part of the later art/world production work. They must not be claimed as complete by this phase's source checks alone.
