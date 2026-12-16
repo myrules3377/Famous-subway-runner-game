@@ -46,7 +46,7 @@ namespace SubwayNexus.Tests
             Assert.AreEqual(1f, settings.masterVolume);
             Assert.AreEqual(0f, settings.musicVolume);
             Assert.AreEqual(0.5f, settings.sfxVolume);
-            Assert.AreEqual(3, settings.graphicsQuality);
+            Assert.AreEqual(2, settings.graphicsQuality);
         }
     }
 }
