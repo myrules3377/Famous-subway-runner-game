@@ -10,6 +10,7 @@ namespace SubwayNexus.Editor.Setup
         {
             AndroidProjectConfigurator.ConfigureAndroidProject();
             FoundationSceneSetup.CreateBootScene();
+            RunnerSceneSetup.CreatePlayableRunnerScene();
         }
     }
 }
