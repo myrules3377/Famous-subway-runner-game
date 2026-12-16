@@ -38,6 +38,7 @@ jobs:
           test -f Assets/Tests/EditMode/GameEventBusTests.cs
           test -f Assets/Tests/EditMode/LaneMathTests.cs
           test -f Docs/PHASE_02_MOVEMENT.md
+          test -f Assets/Shaders/URP/NeonPulse.shader
           test -f Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
           test -f Assets/Scripts/Runtime/Graphics/EnvironmentLightingController.cs
           test -f Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
@@ -83,6 +84,9 @@ jobs:
           grep -q 'SetQualityLevel' Assets/Scripts/Runtime/Graphics/GraphicsQualityController.cs
           grep -q 'MaterialPropertyBlock' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
           grep -q 'SetWetness' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
+          grep -q 'UniversalForward' Assets/Shaders/URP/NeonPulse.shader
+          grep -q 'FresnelPower' Assets/Shaders/URP/NeonPulse.shader
+          grep -q 'CreateNeonPulseMaterial' Assets/Editor/Setup/RunnerSceneSetup.cs
           grep -q 'smoothnessId' Assets/Scripts/Runtime/Graphics/SurfaceMaterialController.cs
           grep -q 'AmbientMode.Flat' Assets/Scripts/Runtime/Graphics/EnvironmentLightingController.cs
           grep -q 'ParticleSystemStopBehavior.StopEmitting' Assets/Scripts/Runtime/Graphics/RunnerVisualEffects.cs
