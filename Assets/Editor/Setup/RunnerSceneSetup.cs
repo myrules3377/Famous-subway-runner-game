@@ -281,8 +281,7 @@ namespace SubwayNexus.Editor.Setup
                 new Color(0.035f, 0.19f, 0.28f), 0.78f, 0.88f, Color.black);
             Material glass = CreateMaterialAsset("Assets/Art/Materials/Train_Glass.mat",
                 new Color(0.012f, 0.035f, 0.055f), 0.35f, 0.96f, Color.black);
-            Material goldLight = CreateMaterialAsset("Assets/Art/Materials/Station_Gold_Emission.mat",
-                new Color(1f, 0.58f, 0.12f), 0.18f, 0.72f, new Color(1f, 0.38f, 0.06f));
+            Material goldLight = CreateNeonPulseMaterial("Assets/Art/Materials/Station_Gold_Emission.mat", new Color(1f, 0.58f, 0.12f), new Color(1f, 0.38f, 0.06f), 1.2f);
 
             GameObject train = GameObject.CreatePrimitive(PrimitiveType.Cube);
             train.name = "Metro Train - Visual Showcase";
@@ -341,8 +340,8 @@ namespace SubwayNexus.Editor.Setup
             neon.transform.position = new Vector3(x * 0.985f, 0.055f, 45f);
             neon.transform.localScale = new Vector3(0.035f, 0.025f, 100f);
             Object.DestroyImmediate(neon.GetComponent<Collider>());
-            neon.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset(
-                "Assets/Art/Materials/Neon_Cyan.mat", new Color(0.02f, 0.7f, 0.9f), 0.15f, 0.9f, new Color(0.02f, 0.7f, 0.9f));
+            neon.GetComponent<Renderer>().sharedMaterial = CreateNeonPulseMaterial(
+                "Assets/Art/Materials/Neon_Cyan.mat", new Color(0.02f, 0.7f, 0.9f), new Color(0.02f, 0.7f, 0.9f), 2.1f);
             SurfaceMaterialController surface = neon.AddComponent<SurfaceMaterialController>();
             SerializedObject surfaceSettings = new SerializedObject(surface);
             surfaceSettings.FindProperty("tint").colorValue = new Color(0.02f, 0.7f, 0.9f);
@@ -350,6 +349,30 @@ namespace SubwayNexus.Editor.Setup
             surfaceSettings.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static Material CreateNeonPulseMaterial(string path, Color baseColor, Color emission, float pulseSpeed)
+        {
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Subway Nexus/Neon Pulse");
+                if (shader == null)
+                {
+                    Debug.LogError("Subway Nexus/Neon Pulse shader was not found. Reimport Assets/Shaders/URP/NeonPulse.shader.");
+                    return null;
+                }
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetColor("_BaseColor", baseColor);
+            material.SetColor("_EmissionColor", emission);
+            material.SetColor("_RimColor", emission * 0.65f);
+            material.SetFloat("_PulseSpeed", pulseSpeed);
+            material.SetFloat("_PulseMin", 0.35f);
+            material.SetFloat("_PulseMax", 1.4f);
+            material.SetFloat("_FresnelPower", 3f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
         private static Material CreateMaterialAsset(string path, Color color, float metallic, float smoothness, Color emission)
         {
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
