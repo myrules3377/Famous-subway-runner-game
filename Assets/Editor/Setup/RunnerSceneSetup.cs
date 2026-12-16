@@ -21,6 +21,7 @@ namespace SubwayNexus.Editor.Setup
         public static void CreatePlayableRunnerScene()
         {
             EnsureFolder("Assets/Settings");
+            EnsureUniversalRenderPipeline();
             EnsureFolder("Assets/Art");
             EnsureFolder("Assets/Art/Materials");
             EnsureFolder("Assets/Art/Profiles");
@@ -133,6 +134,41 @@ namespace SubwayNexus.Editor.Setup
             EditorUtility.DisplayDialog("Subway Nexus", "Playable Runner scene created with movement, lighting, camera and particle feedback systems.", "OK");
         }
 
+        private static void EnsureUniversalRenderPipeline()
+        {
+            const string pipelinePath = "Assets/Settings/SubwayNexus_URP.asset";
+            UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            if (pipeline == null)
+            {
+                pipeline = UniversalRenderPipelineAsset.Create();
+                pipeline.name = "SubwayNexus_URP";
+                AssetDatabase.CreateAsset(pipeline, pipelinePath);
+                SerializedObject pipelineSettings = new SerializedObject(pipeline);
+                SerializedProperty renderers = pipelineSettings.FindProperty("m_RendererDataList");
+                if (renderers != null)
+                {
+                    for (int i = 0; i < renderers.arraySize; i++)
+                    {
+                        UnityEngine.Object rendererData = renderers.GetArrayElementAtIndex(i).objectReferenceValue;
+                        if (rendererData != null && !AssetDatabase.Contains(rendererData))
+                            AssetDatabase.AddObjectToAsset(rendererData, pipeline);
+                    }
+                }
+                pipelineSettings.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            int activeQuality = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = null;
+            }
+            if (QualitySettings.names.Length > 0)
+                QualitySettings.SetQualityLevel(Mathf.Clamp(activeQuality, 0, QualitySettings.names.Length - 1), false);
+            EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
+        }
         private static void CreatePostProcessingVolume()
         {
             const string profilePath = "Assets/Art/Profiles/Runner_PostProcessing.asset";
