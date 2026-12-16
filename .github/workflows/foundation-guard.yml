@@ -20,6 +20,7 @@ jobs:
           test -f Assets/Scripts/Runtime/Save/SaveService.cs
           test -f Assets/Scripts/Runtime/Input/GameInput.cs
           test -f Assets/Editor/Build/AndroidBuildProfile.cs
+          test -f Assets/Editor/Setup/FoundationSceneSetup.cs
           test -f Assets/Tests/EditMode/GameStateMachineTests.cs
       - name: Validate package and assembly JSON
         run: |
