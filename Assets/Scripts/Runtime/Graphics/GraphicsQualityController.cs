@@ -62,13 +62,16 @@ namespace SubwayNexus.Graphics
 
         public void SetQualityTier(int tier)
         {
-            activeTier = Mathf.Clamp(tier, 0, 2);
+            activeTier = Mathf.Min(Mathf.Clamp(tier, 0, 2), DetectSafeStartupTier());
+            lowSamples = highSamples = 0;
+            sampleTime = fpsTotal = 0f;
+            sampleCount = 0;
             ApplyTier();
         }
 
         private void ChangeQuality(int direction)
         {
-            int next = Mathf.Clamp(activeTier + direction, 0, 2);
+            int next = Mathf.Min(Mathf.Clamp(activeTier + direction, 0, 2), DetectSafeStartupTier());
             if (next != activeTier)
             {
                 activeTier = next;
