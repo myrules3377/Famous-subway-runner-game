@@ -64,6 +64,8 @@ jobs:
           grep -q 'com.unity.render-pipelines.universal' Packages/manifest.json
           grep -q 'com.unity.inputsystem' Packages/manifest.json
           grep -q 'SubwayNexus.Runtime' Assets/Scripts/Runtime/SubwayNexus.Runtime.asmdef
+          grep -q 'Unity.RenderPipelines.Universal.Runtime' Assets/Editor/SubwayNexus.Editor.asmdef
+          grep -q 'Unity.RenderPipelines.Core.Runtime' Assets/Editor/SubwayNexus.Editor.asmdef
       - name: Validate movement source contracts
         run: |
           grep -q 'SetRailGrinding' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
