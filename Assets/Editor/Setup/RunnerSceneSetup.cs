@@ -72,12 +72,12 @@ namespace SubwayNexus.Editor.Setup
 
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Runner Player";
-            player.transform.position = Vector3.zero;
+            player.transform.position = Vector3.up;
             Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
             CharacterController characterController = player.AddComponent<CharacterController>();
             characterController.height = 2f;
             characterController.radius = 0.42f;
-            characterController.center = Vector3.up;
+            characterController.center = Vector3.zero;
             player.AddComponent<GameInput>();
             player.AddComponent<RunnerPauseController>();
             RunnerMovementController movement = player.AddComponent<RunnerMovementController>();
@@ -288,14 +288,15 @@ namespace SubwayNexus.Editor.Setup
         {
             GameObject rail = GameObject.CreatePrimitive(PrimitiveType.Cube);
             rail.name = name;
-            rail.transform.position = new Vector3(x, 0.08f, 45f);
-            rail.transform.localScale = new Vector3(0.16f, 0.22f, 100f);
+            rail.transform.position = new Vector3(x, 0.025f, 45f);
+            rail.transform.localScale = new Vector3(0.16f, 0.05f, 100f);
+            Object.DestroyImmediate(rail.GetComponent<Collider>());
             rail.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset(
                 "Assets/Art/Materials/Rail_PBR.mat", new Color(0.24f, 0.29f, 0.36f), 0.92f, 0.88f, Color.black);
 
             GameObject neon = GameObject.CreatePrimitive(PrimitiveType.Cube);
             neon.name = name + " Cyan Edge";
-            neon.transform.position = new Vector3(x * 0.985f, 0.205f, 45f);
+            neon.transform.position = new Vector3(x * 0.985f, 0.055f, 45f);
             neon.transform.localScale = new Vector3(0.035f, 0.025f, 100f);
             Object.DestroyImmediate(neon.GetComponent<Collider>());
             neon.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset(
