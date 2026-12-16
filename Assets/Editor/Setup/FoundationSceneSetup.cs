@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.IO;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -22,10 +23,16 @@ namespace SubwayNexus.Editor.Setup
             bootstrapObject.AddComponent<GameBootstrap>();
             EditorSceneManager.SaveScene(scene, ScenePath);
 
-            EditorBuildSettings.scenes = new[]
+            var configuredScenes = new List<EditorBuildSettingsScene>
             {
                 new EditorBuildSettingsScene(ScenePath, true)
             };
+            foreach (var existingScene in EditorBuildSettings.scenes)
+            {
+                if (existingScene.path == ScenePath) continue;
+                configuredScenes.Add(existingScene);
+            }
+            EditorBuildSettings.scenes = configuredScenes.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log("Subway Nexus Boot scene created and added to Build Settings.");
         }
