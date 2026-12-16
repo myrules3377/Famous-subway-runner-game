@@ -4,21 +4,26 @@ namespace SubwayNexus.Graphics
     public sealed class GraphicsQualityController : MonoBehaviour
     {
         [SerializeField, Min(30)] private int targetFrameRate = 60;
-        [SerializeField] private bool enableAdaptiveQuality;
+        [SerializeField] private bool enableAdaptiveQuality = true;
         [SerializeField, Min(0.5f)] private float sampleInterval = 2f;
         [SerializeField, Min(1f)] private float downgradeBelowFps = 42f;
         [SerializeField, Min(1f)] private float upgradeAboveFps = 57f;
         [SerializeField, Min(1)] private int samplesBeforeChange = 3;
-        [SerializeField] private int startingQualityLevel = -1;
+        [SerializeField, Range(0, 2)] private int startingQualityTier = 2;
+        [SerializeField, Min(5f)] private float lowShadowDistance = 12f;
+        [SerializeField, Min(5f)] private float mediumShadowDistance = 25f;
+        [SerializeField, Min(5f)] private float highShadowDistance = 45f;
         private float sampleTime, fpsTotal;
         private int sampleCount, lowSamples, highSamples;
+        private int activeTier;
+
+        public int ActiveTier => activeTier;
 
         private void Awake()
         {
-            Application.targetFrameRate = Mathf.Max(30, targetFrameRate);
             QualitySettings.vSyncCount = 0;
-            if (startingQualityLevel >= 0 && QualitySettings.names.Length > 0)
-                QualitySettings.SetQualityLevel(Mathf.Clamp(startingQualityLevel, 0, QualitySettings.names.Length - 1), true);
+            activeTier = Mathf.Clamp(startingQualityTier, 0, 2);
+            ApplyTier();
         }
 
         private void Update()
@@ -28,24 +33,49 @@ namespace SubwayNexus.Graphics
             sampleCount++;
             sampleTime += Time.unscaledDeltaTime;
             if (sampleTime < sampleInterval) return;
+
             float average = fpsTotal / Mathf.Max(1, sampleCount);
             sampleTime = fpsTotal = 0f;
             sampleCount = 0;
             if (average < downgradeBelowFps) { lowSamples++; highSamples = 0; }
             else if (average > upgradeAboveFps) { highSamples++; lowSamples = 0; }
             else { lowSamples = highSamples = 0; }
+
             if (lowSamples >= samplesBeforeChange) ChangeQuality(-1);
             else if (highSamples >= samplesBeforeChange) ChangeQuality(1);
         }
 
+        public void SetQualityTier(int tier)
+        {
+            activeTier = Mathf.Clamp(tier, 0, 2);
+            ApplyTier();
+        }
+
         private void ChangeQuality(int direction)
         {
-            int count = QualitySettings.names.Length;
-            if (count < 2) return;
-            int current = QualitySettings.GetQualityLevel();
-            int next = Mathf.Clamp(current + direction, 0, count - 1);
-            if (next != current) QualitySettings.SetQualityLevel(next, true);
+            int next = Mathf.Clamp(activeTier + direction, 0, 2);
+            if (next != activeTier)
+            {
+                activeTier = next;
+                ApplyTier();
+            }
             lowSamples = highSamples = 0;
+        }
+
+        private void ApplyTier()
+        {
+            int availableLevels = QualitySettings.names.Length;
+            if (availableLevels > 1)
+                QualitySettings.SetQualityLevel(Mathf.Clamp(activeTier, 0, availableLevels - 1), true);
+
+            QualitySettings.shadowDistance = activeTier == 0 ? lowShadowDistance :
+                activeTier == 1 ? mediumShadowDistance : highShadowDistance;
+            QualitySettings.shadows = activeTier == 0 ? ShadowQuality.Disable : ShadowQuality.HardOnly;
+            QualitySettings.shadowResolution = activeTier == 2 ? ShadowResolution.High : ShadowResolution.Medium;
+            QualitySettings.lodBias = activeTier == 0 ? 0.65f : activeTier == 1 ? 1f : 1.5f;
+            QualitySettings.maximumLODLevel = activeTier == 0 ? 1 : 0;
+            QualitySettings.antiAliasing = activeTier == 2 ? 4 : activeTier == 1 ? 2 : 0;
+            Application.targetFrameRate = activeTier == 0 ? 30 : Mathf.Max(30, targetFrameRate);
         }
     }
 }
