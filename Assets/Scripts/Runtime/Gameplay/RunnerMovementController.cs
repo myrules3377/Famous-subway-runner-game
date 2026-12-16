@@ -61,5 +61,6 @@ RestoreCapsule();isSliding=false;slideRoutine=null;SlideEnded?.Invoke();
 private void RestoreCapsule(){if(controller==null)return;controller.height=baseHeight;controller.center=baseCenter;isSliding=false;if(animator!=null)animator.SetBool(SlideHash,false);}
 private void UpdateAnimator(){if(animator==null)return;animator.SetBool(RunHash,autoRun&&movementEnabled);animator.SetBool(GrindHash,isGrinding);}
 private void OnControllerColliderHit(ControllerColliderHit hit){RunnerObstacle obstacle=hit.collider.GetComponentInParent<RunnerObstacle>();if(obstacle!=null)obstacle.OnRunnerCollision(this);}
-public void ApplyStumble(float reducedSpeed){float impact=Mathf.Max(0f,reducedSpeed);currentSpeed=Mathf.Max(0f,currentSpeed-impact);Impacted?.Invoke(impact);}
+public void ApplyStumble(float reducedSpeed){float impact=Mathf.Max(0f,reducedSpeed);currentSpeed=Mathf.Max(0f,currentSpeed-impact);RegisterImpact(impact);}
+public void RegisterImpact(float strength){Impacted?.Invoke(Mathf.Max(0f,strength));}
 } }
