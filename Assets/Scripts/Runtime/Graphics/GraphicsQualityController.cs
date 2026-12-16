@@ -26,7 +26,7 @@ namespace SubwayNexus.Graphics
             int savedTier = GameBootstrap.Instance != null && GameBootstrap.Instance.SaveService != null
                 ? GameBootstrap.Instance.SaveService.Current.Settings.graphicsQuality
                 : startingQualityTier;
-            activeTier = Mathf.Clamp(savedTier, 0, 2);
+            activeTier = Mathf.Min(Mathf.Clamp(savedTier, 0, 2), DetectSafeStartupTier());
             ApplyTier();
         }
 
@@ -49,6 +49,17 @@ namespace SubwayNexus.Graphics
             else if (highSamples >= samplesBeforeChange) ChangeQuality(1);
         }
 
+        private static int DetectSafeStartupTier()
+        {
+            int memoryMb = SystemInfo.systemMemorySize;
+            int gpuMemoryMb = SystemInfo.graphicsMemorySize;
+            if (memoryMb > 0 && memoryMb < 3072) return 0;
+            if (memoryMb > 0 && memoryMb < 6144) return 1;
+            if (gpuMemoryMb > 0 && gpuMemoryMb < 512) return 0;
+            if (gpuMemoryMb > 0 && gpuMemoryMb < 1024) return 1;
+            return 2;
+        }
+
         public void SetQualityTier(int tier)
         {
             activeTier = Mathf.Clamp(tier, 0, 2);
@@ -62,6 +73,11 @@ namespace SubwayNexus.Graphics
             {
                 activeTier = next;
                 ApplyTier();
+                if (GameBootstrap.Instance != null && GameBootstrap.Instance.SaveService != null)
+                {
+                    GameBootstrap.Instance.SaveService.Current.Settings.graphicsQuality = activeTier;
+                    GameBootstrap.Instance.SaveService.Save();
+                }
             }
             lowSamples = highSamples = 0;
         }
