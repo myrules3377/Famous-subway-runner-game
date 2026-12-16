@@ -19,6 +19,8 @@ namespace SubwayNexus.Editor.Setup
         public static void CreatePlayableRunnerScene()
         {
             EnsureFolder("Assets/Settings");
+            EnsureFolder("Assets/Art");
+            EnsureFolder("Assets/Art/Materials");
             RunnerTuning tuning = AssetDatabase.LoadAssetAtPath<RunnerTuning>(TuningPath);
             if (tuning == null)
             {
@@ -42,7 +44,10 @@ namespace SubwayNexus.Editor.Setup
             track.name = "Subway Track";
             track.transform.position = new Vector3(0f, -0.25f, 45f);
             track.transform.localScale = new Vector3(8f, 0.5f, 100f);
-            track.GetComponent<Renderer>().sharedMaterial = CreateMaterial(new Color(0.12f, 0.13f, 0.16f));
+            track.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Assets/Art/Materials/Track_PBR.mat", new Color(0.055f, 0.065f, 0.085f), 0.68f, 0.82f, Color.black);
+            track.AddComponent<SurfaceMaterialController>();
+            CreateVisualRail("Left Rail", -3.15f);
+            CreateVisualRail("Right Rail", 3.15f);
 
             GameObject player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Runner Player";
@@ -136,7 +141,7 @@ namespace SubwayNexus.Editor.Setup
             obstacle.name = name;
             obstacle.transform.position = position;
             obstacle.transform.localScale = new Vector3(1.5f, 1.6f, 0.8f);
-            obstacle.GetComponent<Renderer>().sharedMaterial = CreateMaterial(new Color(0.72f, 0.2f, 0.12f));
+            obstacle.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset("Assets/Art/Materials/Obstacle_PBR.mat", new Color(0.72f, 0.16f, 0.055f), 0.38f, 0.62f, Color.black);
             obstacle.AddComponent<RunnerObstacle>();
             BoxCollider collider = obstacle.GetComponent<BoxCollider>();
             collider.isTrigger = true;
@@ -163,14 +168,50 @@ namespace SubwayNexus.Editor.Setup
             settings.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Material CreateMaterial(Color color)
+        private static void CreateVisualRail(string name, float x)
         {
-            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (shader == null) shader = Shader.Find("Standard");
-            if (shader == null) return null;
-            Material material = new Material(shader);
+            GameObject rail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            rail.name = name;
+            rail.transform.position = new Vector3(x, 0.08f, 45f);
+            rail.transform.localScale = new Vector3(0.16f, 0.22f, 100f);
+            rail.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset(
+                "Assets/Art/Materials/Rail_PBR.mat", new Color(0.24f, 0.29f, 0.36f), 0.92f, 0.88f, Color.black);
+
+            GameObject neon = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            neon.name = name + " Cyan Edge";
+            neon.transform.position = new Vector3(x * 0.985f, 0.205f, 45f);
+            neon.transform.localScale = new Vector3(0.035f, 0.025f, 100f);
+            Object.DestroyImmediate(neon.GetComponent<Collider>());
+            neon.GetComponent<Renderer>().sharedMaterial = CreateMaterialAsset(
+                "Assets/Art/Materials/Neon_Cyan.mat", new Color(0.02f, 0.7f, 0.9f), 0.15f, 0.9f, new Color(0.02f, 0.7f, 0.9f));
+            SurfaceMaterialController surface = neon.AddComponent<SurfaceMaterialController>();
+            SerializedObject surfaceSettings = new SerializedObject(surface);
+            surfaceSettings.FindProperty("tint").colorValue = new Color(0.02f, 0.7f, 0.9f);
+            surfaceSettings.FindProperty("emissionStrength").floatValue = 0.65f;
+            surfaceSettings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Material CreateMaterialAsset(string path, Color color, float metallic, float smoothness, Color emission)
+        {
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+                if (shader == null) shader = Shader.Find("Standard");
+                if (shader == null) return null;
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
             else material.color = color;
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", Mathf.Clamp01(metallic));
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", Mathf.Clamp01(smoothness));
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.SetColor("_EmissionColor", emission);
+                if (emission.maxColorComponent > 0f) material.EnableKeyword("_EMISSION");
+            }
+            EditorUtility.SetDirty(material);
             return material;
         }
 
