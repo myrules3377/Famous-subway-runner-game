@@ -19,6 +19,11 @@ namespace SubwayNexus.Save
             {
                 if (!File.Exists(SavePath))
                 {
+                    if (TryRestoreBackup())
+                    {
+                        SaveLoaded?.Invoke();
+                        return true;
+                    }
                     Current = new SaveData();
                     Current.Normalize();
                     var created = Save();
