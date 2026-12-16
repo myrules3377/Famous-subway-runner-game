@@ -56,7 +56,7 @@ namespace SubwayNexus.Tests
             controller.SetQualityTier(-5);
             Assert.AreEqual(0, controller.ActiveTier);
             Assert.AreEqual(30, Application.targetFrameRate);
-            Assert.AreEqual(0f, QualitySettings.lodBias, 0.65f);
+            Assert.AreEqual(0.65f, QualitySettings.lodBias, 0.001f);
 
             controller.SetQualityTier(1);
             Assert.AreEqual(1, controller.ActiveTier);
