@@ -8,7 +8,7 @@ private bool consumed;
 public void OnRunnerCollision(RunnerMovementController runner){
 if(consumed||runner==null||response==ObstacleResponse.Ignore)return;
 consumed=true;
-if(response==ObstacleResponse.StopRun)runner.SetMovementEnabled(false);
+if(response==ObstacleResponse.StopRun){runner.RegisterImpact(Mathf.Max(2f,stumbleSpeed));runner.SetMovementEnabled(false);}
 else runner.ApplyStumble(stumbleSpeed);
 }
 private void OnEnable(){consumed=false;}
