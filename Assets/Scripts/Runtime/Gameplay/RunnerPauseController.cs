@@ -13,7 +13,7 @@ namespace SubwayNexus.Gameplay
 
         private void Awake()
         {
-            runnerInput = GetComponent<IRunnerInput>();
+            runnerInput = GetComponent<GameInput>();
             if (GameBootstrap.Instance != null)
                 stateMachine = GameBootstrap.Instance.StateMachine;
         }
