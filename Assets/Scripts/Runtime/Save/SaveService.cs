@@ -8,6 +8,7 @@ namespace SubwayNexus.Save
     {
         private const string SaveFileName = "subway_nexus_save.json";
         private string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
+        private string BackupPath => SavePath + ".bak";
         public SaveData Current { get; private set; } = new SaveData();
         public event Action SaveLoaded;
         public event Action SaveWritten;
@@ -26,16 +27,42 @@ namespace SubwayNexus.Save
                 }
 
                 var loaded = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                Current = loaded ?? new SaveData();
+                if (loaded == null) throw new InvalidDataException("Save file contained no data.");
+                Current = loaded;
                 Current.Normalize();
                 SaveLoaded?.Invoke();
                 return true;
             }
             catch (Exception exception)
             {
-                Debug.LogWarning($"Save load failed; safe defaults restored. {exception.Message}");
+                Debug.LogWarning($"Save load failed; checking recovery backup. {exception.Message}");
+                if (TryRestoreBackup())
+                {
+                    SaveLoaded?.Invoke();
+                    return true;
+                }
                 Current = new SaveData();
                 Current.Normalize();
+                return false;
+            }
+        }
+
+        private bool TryRestoreBackup()
+        {
+            try
+            {
+                if (!File.Exists(BackupPath)) return false;
+                var recovered = JsonUtility.FromJson<SaveData>(File.ReadAllText(BackupPath));
+                if (recovered == null) return false;
+                recovered.Normalize();
+                Current = recovered;
+                File.Copy(BackupPath, SavePath, true);
+                Debug.LogWarning("Save data was recovered from the last known-good backup.");
+                return true;
+            }
+            catch (Exception recoveryException)
+            {
+                Debug.LogError($"Save backup recovery failed: {recoveryException.Message}");
                 return false;
             }
         }
@@ -43,7 +70,7 @@ namespace SubwayNexus.Save
         public bool Save()
         {
             var temporaryPath = SavePath + ".tmp";
-            var backupPath = SavePath + ".bak";
+            var backupPath = BackupPath;
             try
             {
                 Current ??= new SaveData();
