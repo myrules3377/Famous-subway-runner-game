@@ -19,7 +19,8 @@ namespace SubwayNexus.Settings
             var availableLevels = QualitySettings.names.Length;
             var maxLevel = Mathf.Max(0, availableLevels - 1);
             settings.graphicsQuality = Mathf.Clamp(settings.graphicsQuality, 0, maxLevel);
-            QualitySettings.SetQualityLevel(settings.graphicsQuality, true);
+            if (availableLevels > 0)
+                QualitySettings.SetQualityLevel(settings.graphicsQuality, true);
         }
 
         public void UpdateMasterVolume(float value)
