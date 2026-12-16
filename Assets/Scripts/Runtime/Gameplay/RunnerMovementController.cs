@@ -8,6 +8,7 @@ public sealed class RunnerMovementController:MonoBehaviour {
 public event Action<int> LaneChanged;
 public event Action Jumped,SlideStarted,SlideEnded,RampLaunched;
 public event Action<float> Impacted;
+public event Action<bool> MovementEnabledChanged;
 public event Action<bool> RailGrindChanged;
 [SerializeField] private RunnerTuning tuning;
 [SerializeField] private MonoBehaviour inputSource;
@@ -44,7 +45,7 @@ float speed=currentSpeed*(isGrinding?tuning.railGrindSpeedMultiplier:1f);
 Vector3 motion=new Vector3(x-local.x,verticalVelocity*Time.deltaTime,autoRun?speed*Time.deltaTime:0f);
 controller.Move(transform.TransformDirection(motion));UpdateAnimator();
 }
-public void SetMovementEnabled(bool enabled){movementEnabled=enabled;if(!enabled)verticalVelocity=0f;UpdateAnimator();}
+public void SetMovementEnabled(bool enabled){if(movementEnabled==enabled)return;movementEnabled=enabled;if(!enabled)verticalVelocity=0f;MovementEnabledChanged?.Invoke(enabled);UpdateAnimator();}
 public void SetRailGrinding(bool active){if(isGrinding==active)return;isGrinding=active;RailGrindChanged?.Invoke(active);UpdateAnimator();}
 public void LaunchFromRamp(){if(!movementEnabled||tuning==null)return;verticalVelocity=tuning.rampLaunchImpulse;RampLaunched?.Invoke();if(animator!=null)animator.SetTrigger(JumpHash);}
 private void OnActionPressed(RunnerAction action){if(!movementEnabled||tuning==null)return;switch(action){case RunnerAction.MoveLeft:ChangeLane(-1);break;case RunnerAction.MoveRight:ChangeLane(1);break;case RunnerAction.Jump:TryJump();break;case RunnerAction.Slide:TrySlide();break;}}
