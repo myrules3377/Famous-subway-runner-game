@@ -22,6 +22,7 @@ jobs:
           test -f Assets/Scripts/Runtime/Gameplay/RunnerTuning.cs
           test -f Assets/Scripts/Runtime/Gameplay/LaneMath.cs
           test -f Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
+          test -f Assets/Scripts/Runtime/Gameplay/RunnerPauseController.cs
           test -f Assets/Scripts/Runtime/Gameplay/RunnerObstacle.cs
           test -f Assets/Scripts/Runtime/Gameplay/RunnerObstacleTrigger.cs
           test -f Assets/Scripts/Runtime/Gameplay/RunnerSpecialZone.cs
@@ -69,6 +70,7 @@ jobs:
           grep -q 'LaunchFromRamp' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
           grep -q 'TryJump' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
           grep -q 'TrySlide' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
+          grep -q 'GameState.Paused' Assets/Scripts/Runtime/Gameplay/RunnerPauseController.cs
           grep -q 'ApplyStumble' Assets/Scripts/Runtime/Gameplay/RunnerMovementController.cs
           grep -q 'StepLane' Assets/Scripts/Runtime/Gameplay/LaneMath.cs
           grep -q 'CreatePlayableRunnerScene' Assets/Editor/Setup/RunnerSceneSetup.cs
