@@ -21,6 +21,7 @@ var _touch_start: Vector2 = Vector2.ZERO
 var _touch_active: bool = false
 var _normal_capsule_height: float = 1.8
 var _normal_mesh_position: Vector3 = Vector3.ZERO
+var _character_visual: Node3D
 
 func _ready() -> void:
 	add_to_group("runner")
@@ -28,6 +29,22 @@ func _ready() -> void:
 	if capsule != null:
 		_normal_capsule_height = capsule.height
 	_normal_mesh_position = body_mesh.position
+	body_mesh.visible = false
+	CharacterCatalog.character_selected.connect(_on_character_selected)
+	_apply_selected_character()
+
+
+func _on_character_selected(_character_id: int) -> void:
+	_apply_selected_character()
+
+func _apply_selected_character() -> void:
+	if _character_visual != null and is_instance_valid(_character_visual):
+		_character_visual.queue_free()
+	_character_visual = Node3D.new()
+	_character_visual.name = "ProceduralCharacter"
+	_character_visual.set_script(load("res://scripts/characters/runner_character_visual.gd"))
+	add_child(_character_visual)
+	_character_visual.call("setup", CharacterCatalog.selected_id)
 
 func _physics_process(delta: float) -> void:
 	if not GameStateMachine.is_running():
