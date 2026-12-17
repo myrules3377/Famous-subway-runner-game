@@ -6,6 +6,7 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	var failures: Array[String] = []
+	var state_machine: Node = root.get_node("GameStateMachine")
 	var packed := load("res://scenes/boot.tscn") as PackedScene
 	if packed == null:
 		failures.append("Playable boot scene failed to load")
@@ -23,7 +24,7 @@ func _run_tests() -> void:
 		if runner is not CharacterBody3D:
 			failures.append("Runner is not CharacterBody3D")
 		game.call("start_run")
-		if not GameStateMachine.is_running():
+		if not bool(state_machine.call("is_running")):
 			failures.append("Start flow did not enter RUNNING")
 		runner.call("request_lane_change", -1)
 		if int(runner.get("lane_index")) != 0:
@@ -52,13 +53,13 @@ func _run_tests() -> void:
 			if jump_velocity.y <= 0.0:
 				failures.append("Jump did not apply upward velocity")
 		game.call("toggle_pause")
-		if GameStateMachine.current_state != GameStateMachine.State.PAUSED:
+		if int(state_machine.get("current_state")) != 3:
 			failures.append("Pause flow failed")
 		game.call("toggle_pause")
 		if not GameStateMachine.is_running():
 			failures.append("Resume flow failed")
 		runner.emit_signal("obstacle_hit", &"test_barrier")
-		if GameStateMachine.current_state != GameStateMachine.State.GAME_OVER:
+		if int(state_machine.get("current_state")) != 4:
 			failures.append("Obstacle hit did not end the run")
 		game.call("start_run")
 		if not GameStateMachine.is_running():

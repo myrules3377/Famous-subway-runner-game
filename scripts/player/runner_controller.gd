@@ -117,9 +117,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_handle_swipe(event.position - _touch_start)
 			_touch_active = false
 	elif event is InputEventScreenDrag and _touch_active:
-		var delta := event.position - _touch_start
-		if delta.length() >= 70.0:
-			_handle_swipe(delta)
+		var drag_event := event as InputEventScreenDrag
+		var swipe_delta: Vector2 = drag_event.position - _touch_start
+		if swipe_delta.length() >= 70.0:
+			_handle_swipe(swipe_delta)
 			_touch_active = false
 
 func _handle_swipe(delta: Vector2) -> void:
