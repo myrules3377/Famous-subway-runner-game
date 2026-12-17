@@ -32,6 +32,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not GameStateMachine.is_running():
 		velocity = Vector3.ZERO
+		# Keep floor contacts current while in the menu or paused state.
+		move_and_slide()
 		return
 
 	if Input.is_action_just_pressed("move_left"):
