@@ -58,7 +58,7 @@ func _run_tests() -> void:
 			else:
 				var corrupt := FileAccess.open(save_service.SAVE_PATH, FileAccess.WRITE)
 				if corrupt != null:
-					corrupt.store_string("{invalid json")
+					corrupt.store_string("{\"version\":999,\"profile\":{}}")
 					corrupt.close()
 					var recovered: Dictionary = save_service.load_profile()
 					if int(recovered.get("best_score", -1)) != 1234:
