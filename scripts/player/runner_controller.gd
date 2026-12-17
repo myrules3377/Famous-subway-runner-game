@@ -105,6 +105,9 @@ func request_slide() -> bool:
 	body_shape.position.y = -0.45
 	body_mesh.scale.y = 0.5
 	body_mesh.position = _normal_mesh_position + Vector3(0.0, -0.45, 0.0)
+	if _character_visual != null:
+		_character_visual.scale.y = 0.5
+		_character_visual.position.y = -0.51
 	return true
 
 func _end_slide() -> void:
@@ -115,6 +118,9 @@ func _end_slide() -> void:
 	body_shape.position.y = 0.0
 	body_mesh.scale = Vector3.ONE
 	body_mesh.position = _normal_mesh_position
+	if _character_visual != null:
+		_character_visual.scale = Vector3.ONE
+		_character_visual.position.y = -0.9
 
 func reset_runner() -> void:
 	_end_slide()
