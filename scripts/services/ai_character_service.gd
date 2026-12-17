@@ -80,8 +80,10 @@ func _on_package_completed(result: int, response_code: int, _headers: PackedStri
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PACKAGE_PATH))
 		_fail("Model package integrity check failed. The file was rejected.")
 		return
+	if not install_verified_package():
+		return
 	current_state = State.RUNTIME_PENDING
-	status_changed.emit("runtime_pending", "Model package verified. Android inference runtime is not installed yet.", 1.0)
+	status_changed.emit("runtime_pending", "Model files are installed locally. Android inference runtime is still required before photo processing can start.", 1.0)
 
 static func validate_archive_entries(entries: PackedStringArray) -> String:
 	if entries.is_empty():
