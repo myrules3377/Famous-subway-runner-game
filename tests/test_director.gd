@@ -80,13 +80,15 @@ func _run_tests() -> void:
 		if absf(runner.global_position.z - track.global_position.z) > 60.0:
 			failures.append("Endless track reposition left runner outside track segment")
 		director.call("start_run")
+		director.set("_next_spawn_distance", 999999.0)
 		director.call("_spawn_wave", -40.0)
 		await process_frame
 		var spawned := get_nodes_in_group("director_spawned_hazards")
 		if spawned.is_empty() or spawned.size() > 2:
 			failures.append("Director did not spawn a valid obstacle wave")
 		director.call("start_run")
-		await process_frame
+		# start_run removes group membership synchronously; do not wait a frame,
+		# because a live run intentionally schedules its next opening wave then.
 		if not get_nodes_in_group("director_spawned_hazards").is_empty():
 			failures.append("Restart did not clear previous generated hazards")
 	game.queue_free()
