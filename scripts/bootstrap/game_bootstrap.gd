@@ -139,13 +139,13 @@ func _build_ai_panel(root: Control) -> void:
 	heading.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
 	content.add_child(heading)
 	var description := Label.new()
-	description.text = "Turn your own photo into a playable runner. The planned model will download once and process photos on this device — no photo-upload API."
+	description.text = "Choose a fully clothed photo you own or have permission to use. The planned AI will process it on this device; your photo will not be uploaded. The 3D AI model is still being adapted for Android."
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	description.add_theme_font_size_override("font_size", 16)
 	content.add_child(description)
 	_ai_status_label = Label.new()
-	_ai_status_label.text = "AI model is being checked for Android compatibility and commercial-use permission."
+	_ai_status_label.text = "Research candidate: Meta SAM 3D Body. Android inference is not ready, so model download and photo processing are disabled."
 	_ai_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ai_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ai_status_label.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
@@ -169,7 +169,7 @@ func _build_ai_panel(root: Control) -> void:
 
 func _show_ai_panel() -> void:
 	_ai_panel.visible = true
-	_ai_status_label.text = "Model package is not published yet. Check again when a licensed Android runtime is ready."
+	_ai_status_label.text = "The selected AI candidate still needs an Android inference adapter and verified checkpoint redistribution. No photo is uploaded."
 
 func _on_ai_status_changed(state: String, message: String, _progress: float) -> void:
 	if _ai_status_label != null:
