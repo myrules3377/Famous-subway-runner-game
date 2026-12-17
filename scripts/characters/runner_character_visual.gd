@@ -23,6 +23,7 @@ var _character_id := 0
 
 func setup(character_id: int) -> void:
 	_character_id = posmod(character_id, 50)
+	position.y = -0.9
 	_build()
 
 func _process(delta: float) -> void:
