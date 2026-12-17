@@ -56,7 +56,7 @@ func _run_tests() -> void:
 		if int(state_machine.get("current_state")) != 3:
 			failures.append("Pause flow failed")
 		game.call("toggle_pause")
-		if not GameStateMachine.is_running():
+		if not bool(state_machine.call("is_running")):
 			failures.append("Resume flow failed")
 		runner.emit_signal("obstacle_hit", &"test_barrier")
 		if int(state_machine.get("current_state")) != 4:
