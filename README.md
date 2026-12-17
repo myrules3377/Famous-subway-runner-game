@@ -5,18 +5,15 @@ An original 3D endless-runner adventure for Android, built with **Godot 4.3 + GD
 ## Current Godot branches
 - Phase 1 foundation: `godot-phase-01-foundation`
 - Phase 2 movement and parkour: `godot-phase-02-movement-parkour`
+- Phase 3 dynamic gameplay director: `godot-phase-03-gameplay-director`
 
-## Open the project
-Import the folder containing `project.godot` into Godot 4.3 stable and run the main scene.
+## Phase 3 gameplay
+The Gameplay Director measures distance, increases speed and difficulty, creates procedural obstacle waves, guarantees at least one clear lane per wave, removes passed hazards and repositions the track segment for endless running.
 
-## Phase 2 controls
-- Swipe left/right: change between three lanes.
-- Swipe up: jump.
-- Swipe down: slide.
+## Controls
+- Swipe left/right: change lane.
+- Swipe up: jump over low barriers.
+- Swipe down: slide under overhead gates.
 - Keyboard: A/Left, D/Right, Space, S, Escape.
-- Tap the pause button or press Escape to pause/resume.
 
-The prototype includes a low barrier and overhead gate to exercise parkour choices. All characters, visuals and environments are original primitive placeholders; protected Subway Surfers assets are not used.
-
-## Verification
-Phase acceptance notes are in `Docs/`. Android export and physical-device playtesting must not be claimed until completed.
+The project uses original primitive geometry and does not include protected Subway Surfers assets.

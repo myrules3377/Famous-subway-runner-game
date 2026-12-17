@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/bootstrap/game_bootstrap.gd" id="1_boot"]
 [ext_resource type="Script" path="res://scripts/player/runner_controller.gd" id="2_runner"]
+[ext_resource type="Script" path="res://scripts/gameplay/gameplay_director.gd" id="3_director"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_track"]
 size = Vector3(8, 0.4, 120)
@@ -16,18 +17,6 @@ height = 1.8
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_runner"]
 radius = 0.42
 height = 1.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_barrier"]
-size = Vector3(1.7, 0.8, 0.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_barrier"]
-size = Vector3(1.7, 0.8, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_overhead"]
-size = Vector3(1.7, 0.35, 0.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_overhead"]
-size = Vector3(1.7, 0.35, 0.8)
 
 [node name="SubwayNexus" type="Node3D"]
 script = ExtResource("1_boot")
@@ -62,20 +51,5 @@ mesh = SubResource("CapsuleMesh_runner")
 [node name="RunnerCollision" type="CollisionShape3D" parent="Runner"]
 shape = SubResource("CapsuleShape3D_runner")
 
-[node name="Barrier" type="StaticBody3D" parent="." groups=["hazards"]]
-position = Vector3(0, 0.4, -24)
-
-[node name="BarrierMesh" type="MeshInstance3D" parent="Barrier"]
-mesh = SubResource("BoxMesh_barrier")
-
-[node name="BarrierCollision" type="CollisionShape3D" parent="Barrier"]
-shape = SubResource("BoxShape3D_barrier")
-
-[node name="OverheadGate" type="StaticBody3D" parent="." groups=["hazards"]]
-position = Vector3(2.4, 1.65, -38)
-
-[node name="OverheadMesh" type="MeshInstance3D" parent="OverheadGate"]
-mesh = SubResource("BoxMesh_overhead")
-
-[node name="OverheadCollision" type="CollisionShape3D" parent="OverheadGate"]
-shape = SubResource("BoxShape3D_overhead")
+[node name="GameplayDirector" type="Node3D" parent="."]
+script = ExtResource("3_director")

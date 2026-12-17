@@ -1,19 +1,22 @@
 extends Node3D
-## Run coordinator and compact touch-friendly prototype HUD.
+## Run coordinator and touch-friendly HUD.
 
 @onready var runner: CharacterBody3D = $Runner
 @onready var camera: Camera3D = $Camera3D
+@onready var director: Node3D = $GameplayDirector
 
 var _hud: CanvasLayer
 var _status_label: Label
 var _start_button: Button
 var _pause_button: Button
 var _game_over_panel: VBoxContainer
+var _distance_label: Label
 
 func _ready() -> void:
 	_configure_input_actions()
-	runner.connect("obstacle_hit", _on_obstacle_hit)
+	runner.obstacle_hit.connect(_on_obstacle_hit)
 	EventBus.player_hit.connect(_on_player_hit)
+	director.stats_updated.connect(_on_stats_updated)
 	if GameStateMachine.current_state != GameStateMachine.State.MENU:
 		GameStateMachine.transition_to(GameStateMachine.State.MENU)
 	_build_hud()
@@ -49,7 +52,6 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.add_child(root)
-
 	var title := Label.new()
 	title.text = "SUBWAY NEXUS"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -60,7 +62,6 @@ func _build_hud() -> void:
 	title.offset_top = 22
 	title.offset_bottom = 66
 	root.add_child(title)
-
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 17)
@@ -69,7 +70,14 @@ func _build_hud() -> void:
 	_status_label.offset_top = 74
 	_status_label.offset_bottom = 108
 	root.add_child(_status_label)
-
+	_distance_label = Label.new()
+	_distance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_distance_label.add_theme_font_size_override("font_size", 16)
+	_distance_label.anchor_left = 0.1
+	_distance_label.anchor_right = 0.9
+	_distance_label.offset_top = 112
+	_distance_label.offset_bottom = 142
+	root.add_child(_distance_label)
 	_start_button = _make_button("START RUN", Vector2(0.25, 0.48), Vector2(0.75, 0.56), root)
 	_start_button.pressed.connect(start_run)
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
@@ -106,10 +114,9 @@ func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, 
 	return button
 
 func start_run() -> void:
-	if GameStateMachine.current_state == GameStateMachine.State.PAUSED:
-		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
-	else:
-		runner.call("reset_runner")
+	runner.call("reset_runner")
+	director.call("start_run")
+	if GameStateMachine.current_state != GameStateMachine.State.RUNNING:
 		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
 	_update_hud()
 
@@ -123,10 +130,15 @@ func toggle_pause() -> void:
 func _on_obstacle_hit(_kind: StringName) -> void:
 	if GameStateMachine.is_running():
 		GameStateMachine.transition_to(GameStateMachine.State.GAME_OVER)
+		EventBus.run_finished.emit(int(director.get("score")), float(director.get("distance_meters")))
 		_update_hud()
 
 func _on_player_hit(_kind: StringName) -> void:
 	_on_obstacle_hit(_kind)
+
+func _on_stats_updated(distance_value: float, score_value: int, speed_value: float, difficulty_value: int) -> void:
+	if _distance_label != null:
+		_distance_label.text = "DISTANCE %dm   •   SCORE %d   •   SPEED %.1f   •   LEVEL %d" % [int(distance_value), score_value, speed_value, difficulty_value]
 
 func _update_hud() -> void:
 	if _status_label == null:
