@@ -41,6 +41,9 @@ jobs:
       - name: Run Phase 3 gameplay director tests
         run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/test_director.gd
 
+      - name: Run Phase 3.5 AI model package gate tests
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/test_ai_character.gd
+
       - name: Install virtual display for 3D scene validation
         run: |
           sudo apt-get update
