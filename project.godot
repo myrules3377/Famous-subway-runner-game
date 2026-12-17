@@ -14,6 +14,7 @@ EventBus="*res://scripts/core/event_bus.gd"
 GameStateMachine="*res://scripts/core/game_state_machine.gd"
 SaveService="*res://scripts/services/save_service.gd"
 SettingsService="*res://scripts/services/settings_service.gd"
+AICharacterService="*res://scripts/services/ai_character_service.gd"
 
 [display]
 window/size/viewport_width=720
@@ -49,5 +50,4 @@ pause={
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.012, 0.016, 0.03, 1)
-textures/default_filters/use_nearest_mipmap_filter=false
 textures/vram_compression/import_etc2_astc=true
