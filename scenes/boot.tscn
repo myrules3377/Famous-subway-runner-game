@@ -1,12 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/bootstrap/game_bootstrap.gd" id="1_boot"]
+[ext_resource type="Script" path="res://scripts/player/runner_controller.gd" id="2_runner"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_track"]
-size = Vector3(8, 0.4, 30)
+size = Vector3(8, 0.4, 120)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_track"]
-size = Vector3(8, 0.4, 30)
+size = Vector3(8, 0.4, 120)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_runner"]
 radius = 0.42
@@ -15,6 +16,18 @@ height = 1.8
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_runner"]
 radius = 0.42
 height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrier"]
+size = Vector3(1.7, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_barrier"]
+size = Vector3(1.7, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_overhead"]
+size = Vector3(1.7, 0.35, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_overhead"]
+size = Vector3(1.7, 0.35, 0.8)
 
 [node name="SubwayNexus" type="Node3D"]
 script = ExtResource("1_boot")
@@ -31,7 +44,7 @@ current = true
 fov = 70.0
 
 [node name="Track" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.2, -5)
+position = Vector3(0, -0.2, -55)
 
 [node name="TrackMesh" type="MeshInstance3D" parent="Track"]
 mesh = SubResource("BoxMesh_track")
@@ -39,33 +52,30 @@ mesh = SubResource("BoxMesh_track")
 [node name="TrackCollision" type="CollisionShape3D" parent="Track"]
 shape = SubResource("BoxShape3D_track")
 
-[node name="RunnerPlaceholder" type="CharacterBody3D" parent="."]
+[node name="Runner" type="CharacterBody3D" parent="."]
 position = Vector3(0, 0.9, 1)
+script = ExtResource("2_runner")
 
-[node name="RunnerMesh" type="MeshInstance3D" parent="RunnerPlaceholder"]
+[node name="RunnerMesh" type="MeshInstance3D" parent="Runner"]
 mesh = SubResource("CapsuleMesh_runner")
 
-[node name="RunnerCollision" type="CollisionShape3D" parent="RunnerPlaceholder"]
+[node name="RunnerCollision" type="CollisionShape3D" parent="Runner"]
 shape = SubResource("CapsuleShape3D_runner")
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="Barrier" type="StaticBody3D" parent="." groups=["hazards"]]
+position = Vector3(0, 0.4, -24)
 
-[node name="Title" type="Label" parent="Hud"]
-offset_left = 20.0
-offset_top = 30.0
-offset_right = 700.0
-offset_bottom = 100.0
-theme_override_colors/font_color = Color(1, 0.84, 0.2, 1)
-theme_override_font_sizes/font_size = 38
-text = "SUBWAY NEXUS"
-horizontal_alignment = 1
+[node name="BarrierMesh" type="MeshInstance3D" parent="Barrier"]
+mesh = SubResource("BoxMesh_barrier")
 
-[node name="Subtitle" type="Label" parent="Hud"]
-offset_left = 20.0
-offset_top = 92.0
-offset_right = 700.0
-offset_bottom = 145.0
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "GODOT FOUNDATION • PHASE 01"
-horizontal_alignment = 1
+[node name="BarrierCollision" type="CollisionShape3D" parent="Barrier"]
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="OverheadGate" type="StaticBody3D" parent="." groups=["hazards"]]
+position = Vector3(2.4, 1.65, -38)
+
+[node name="OverheadMesh" type="MeshInstance3D" parent="OverheadGate"]
+mesh = SubResource("BoxMesh_overhead")
+
+[node name="OverheadCollision" type="CollisionShape3D" parent="OverheadGate"]
+shape = SubResource("BoxShape3D_overhead")

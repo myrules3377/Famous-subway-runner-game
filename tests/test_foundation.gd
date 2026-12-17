@@ -38,7 +38,7 @@ func _run_tests() -> void:
 	else:
 		var preview := boot_scene.instantiate()
 		var track_mesh := preview.get_node_or_null("Track/TrackMesh") as MeshInstance3D
-		var runner_mesh := preview.get_node_or_null("RunnerPlaceholder/RunnerMesh") as MeshInstance3D
+		var runner_mesh := preview.get_node_or_null("Runner/RunnerMesh") as MeshInstance3D
 		if track_mesh == null or track_mesh.mesh == null:
 			failures.append("Track mesh resource is missing")
 		if runner_mesh == null or runner_mesh.mesh == null:

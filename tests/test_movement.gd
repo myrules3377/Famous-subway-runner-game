@@ -1,0 +1,82 @@
+extends SceneTree
+## Phase 2 deterministic movement and state-flow checks.
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+func _run_tests() -> void:
+	var failures: Array[String] = []
+	var packed := load("res://scenes/boot.tscn") as PackedScene
+	if packed == null:
+		failures.append("Playable boot scene failed to load")
+		_finish(failures)
+		return
+
+	var game := packed.instantiate()
+	root.add_child(game)
+	await physics_frame
+	await physics_frame
+	var runner: Node = game.get_node_or_null("Runner")
+	if runner == null:
+		failures.append("Runner CharacterBody3D missing")
+	else:
+		if runner is not CharacterBody3D:
+			failures.append("Runner is not CharacterBody3D")
+		game.call("start_run")
+		if not GameStateMachine.is_running():
+			failures.append("Start flow did not enter RUNNING")
+		runner.call("request_lane_change", -1)
+		if int(runner.get("lane_index")) != 0:
+			failures.append("Left lane request did not select lane 0")
+		runner.call("request_lane_change", 1)
+		if int(runner.get("lane_index")) != 1:
+			failures.append("Right lane request did not return to center")
+		runner.call("request_lane_change", 1)
+		runner.call("request_lane_change", 1)
+		if int(runner.get("lane_index")) != 2:
+			failures.append("Lane selection did not clamp to right lane")
+		runner.call("request_lane_change", 1)
+		if int(runner.get("lane_index")) != 2:
+			failures.append("Lane selection exceeded right boundary")
+		if not bool(runner.call("request_slide")):
+			failures.append("Grounded runner could not slide")
+		elif not bool(runner.get("is_sliding")):
+			failures.append("Slide state did not activate")
+		runner.call("_end_slide")
+		if bool(runner.get("is_sliding")):
+			failures.append("Slide state did not restore")
+		if not bool(runner.call("request_jump")):
+			failures.append("Grounded runner could not jump")
+		else:
+			var jump_velocity: Vector3 = runner.get("velocity")
+			if jump_velocity.y <= 0.0:
+				failures.append("Jump did not apply upward velocity")
+		game.call("toggle_pause")
+		if GameStateMachine.current_state != GameStateMachine.State.PAUSED:
+			failures.append("Pause flow failed")
+		game.call("toggle_pause")
+		if not GameStateMachine.is_running():
+			failures.append("Resume flow failed")
+		runner.emit_signal("obstacle_hit", &"test_barrier")
+		if GameStateMachine.current_state != GameStateMachine.State.GAME_OVER:
+			failures.append("Obstacle hit did not end the run")
+		game.call("start_run")
+		if not GameStateMachine.is_running():
+			failures.append("Restart flow did not begin a new run")
+		if int(runner.get("lane_index")) != 1:
+			failures.append("Restart did not reset runner to center lane")
+	game.queue_free()
+	await process_frame
+
+	if failures.is_empty():
+		print("PASS: Phase 2 movement, parkour, pause, hit and restart tests.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error("FAIL: " + failure)
+		quit(1)
+
+func _finish(failures: Array[String]) -> void:
+	for failure in failures:
+		push_error("FAIL: " + failure)
+	quit(1)

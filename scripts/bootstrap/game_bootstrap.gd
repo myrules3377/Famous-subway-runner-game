@@ -1,11 +1,30 @@
 extends Node3D
-## Minimal startup coordinator. Gameplay systems are added in later phases.
+## Run coordinator and compact touch-friendly prototype HUD.
+
+@onready var runner: CharacterBody3D = $Runner
+@onready var camera: Camera3D = $Camera3D
+
+var _hud: CanvasLayer
+var _status_label: Label
+var _start_button: Button
+var _pause_button: Button
+var _game_over_panel: VBoxContainer
 
 func _ready() -> void:
 	_configure_input_actions()
-	if not GameStateMachine.transition_to(GameStateMachine.State.MENU):
-		push_error("Game could not enter the initial menu state.")
-	print("Subway Nexus %s — foundation booted." % ProjectSettings.get_setting("application/config/version"))
+	runner.connect("obstacle_hit", _on_obstacle_hit)
+	EventBus.player_hit.connect(_on_player_hit)
+	if GameStateMachine.current_state != GameStateMachine.State.MENU:
+		GameStateMachine.transition_to(GameStateMachine.State.MENU)
+	_build_hud()
+	_update_hud()
+
+func _process(_delta: float) -> void:
+	var target := runner.global_position + Vector3(0.0, 4.5, 8.0)
+	camera.global_position = camera.global_position.lerp(target, 0.08)
+	camera.look_at(runner.global_position + Vector3(0.0, 1.0, -7.0), Vector3.UP)
+	if Input.is_action_just_pressed("pause"):
+		toggle_pause()
 
 func _configure_input_actions() -> void:
 	_add_key("move_left", KEY_A)
@@ -23,3 +42,111 @@ func _add_key(action_name: StringName, keycode: Key) -> void:
 	event.physical_keycode = keycode
 	if not InputMap.action_has_event(action_name, event):
 		InputMap.action_add_event(action_name, event)
+
+func _build_hud() -> void:
+	_hud = CanvasLayer.new()
+	add_child(_hud)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hud.add_child(root)
+
+	var title := Label.new()
+	title.text = "SUBWAY NEXUS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.2))
+	title.anchor_left = 0.1
+	title.anchor_right = 0.9
+	title.offset_top = 22
+	title.offset_bottom = 66
+	root.add_child(title)
+
+	_status_label = Label.new()
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.add_theme_font_size_override("font_size", 17)
+	_status_label.anchor_left = 0.1
+	_status_label.anchor_right = 0.9
+	_status_label.offset_top = 74
+	_status_label.offset_bottom = 108
+	root.add_child(_status_label)
+
+	_start_button = _make_button("START RUN", Vector2(0.25, 0.48), Vector2(0.75, 0.56), root)
+	_start_button.pressed.connect(start_run)
+	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
+	_pause_button.pressed.connect(toggle_pause)
+	_game_over_panel = VBoxContainer.new()
+	_game_over_panel.anchor_left = 0.2
+	_game_over_panel.anchor_right = 0.8
+	_game_over_panel.anchor_top = 0.42
+	_game_over_panel.anchor_bottom = 0.62
+	_game_over_panel.add_theme_constant_override("separation", 14)
+	root.add_child(_game_over_panel)
+	var game_over_label := Label.new()
+	game_over_label.text = "RUN OVER"
+	game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	game_over_label.add_theme_font_size_override("font_size", 28)
+	game_over_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3))
+	_game_over_panel.add_child(game_over_label)
+	var restart_button := Button.new()
+	restart_button.text = "PLAY AGAIN"
+	restart_button.custom_minimum_size = Vector2(0, 56)
+	_game_over_panel.add_child(restart_button)
+	restart_button.pressed.connect(start_run)
+	_game_over_panel.visible = false
+
+func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, parent: Control) -> Button:
+	var button := Button.new()
+	button.text = label_text
+	button.anchor_left = top_left.x
+	button.anchor_top = top_left.y
+	button.anchor_right = bottom_right.x
+	button.anchor_bottom = bottom_right.y
+	button.add_theme_font_size_override("font_size", 20)
+	parent.add_child(button)
+	return button
+
+func start_run() -> void:
+	if GameStateMachine.current_state == GameStateMachine.State.PAUSED:
+		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
+	else:
+		runner.call("reset_runner")
+		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
+	_update_hud()
+
+func toggle_pause() -> void:
+	if GameStateMachine.current_state == GameStateMachine.State.RUNNING:
+		GameStateMachine.transition_to(GameStateMachine.State.PAUSED)
+	elif GameStateMachine.current_state == GameStateMachine.State.PAUSED:
+		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
+	_update_hud()
+
+func _on_obstacle_hit(_kind: StringName) -> void:
+	if GameStateMachine.is_running():
+		GameStateMachine.transition_to(GameStateMachine.State.GAME_OVER)
+		_update_hud()
+
+func _on_player_hit(_kind: StringName) -> void:
+	_on_obstacle_hit(_kind)
+
+func _update_hud() -> void:
+	if _status_label == null:
+		return
+	match GameStateMachine.current_state:
+		GameStateMachine.State.MENU:
+			_status_label.text = "Swipe to move • Up to jump • Down to slide"
+			_start_button.text = "START RUN"
+			_start_button.visible = true
+			_game_over_panel.visible = false
+		GameStateMachine.State.RUNNING:
+			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
+			_start_button.visible = false
+			_game_over_panel.visible = false
+		GameStateMachine.State.PAUSED:
+			_status_label.text = "PAUSED  •  Tap Ⅱ or press Escape to resume"
+			_start_button.text = "RESUME"
+			_start_button.visible = true
+			_game_over_panel.visible = false
+		GameStateMachine.State.GAME_OVER:
+			_status_label.text = "Obstacle hit! Try another route."
+			_start_button.visible = false
+			_game_over_panel.visible = true
