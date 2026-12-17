@@ -12,11 +12,11 @@
 - Automated checks for lane bounds, jump, slide, state transitions and restart.
 
 ## Acceptance
-- [ ] Godot 4.3 project import and GDScript parse pass.
-- [ ] Phase 1 foundation tests pass without regression.
-- [ ] Phase 2 movement tests pass in CI.
-- [ ] 3D scene boots under software OpenGL.
-- [ ] Android touch/device playtest completed before release claims.
+- [x] Godot 4.3 project import and GDScript parse pass.
+- [x] Phase 1 foundation tests pass without regression.
+- [x] Phase 2 movement tests pass in CI.
+- [x] 3D scene boots under software OpenGL.
+- Android physical-device playtest remains a Phase 12 release check; synthetic touch events are covered in Phase 2 CI.
 
 ## Controls
 - Swipe left/right: change lane.

@@ -35,6 +35,16 @@ func _run_tests() -> void:
 		runner.call("_handle_swipe", Vector2(-120.0, 0.0))
 		if int(runner.get("lane_index")) != 0:
 			failures.append("Left swipe did not change lane")
+		var touch_down := InputEventScreenTouch.new()
+		touch_down.pressed = true
+		touch_down.position = Vector2(220.0, 500.0)
+		runner.call("_unhandled_input", touch_down)
+		var touch_up := InputEventScreenTouch.new()
+		touch_up.pressed = false
+		touch_up.position = Vector2(320.0, 500.0)
+		runner.call("_unhandled_input", touch_up)
+		if int(runner.get("lane_index")) != 1:
+			failures.append("Synthetic Android-style right swipe did not change lane")
 		runner.call("request_lane_change", 1)
 		runner.call("request_lane_change", 1)
 		if int(runner.get("lane_index")) != 2:
