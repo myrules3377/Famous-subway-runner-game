@@ -129,7 +129,7 @@ func _cleanup_passed_hazards() -> void:
 func _clear_spawned_hazards() -> void:
 	for hazard in get_tree().get_nodes_in_group("director_spawned_hazards"):
 		if is_instance_valid(hazard):
-			hazard.queue_free()
+			hazard.free()
 
 func _update_endless_track() -> void:
 	if runner.global_position.z < track.global_position.z - track_length * 0.375:

@@ -114,10 +114,13 @@ func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, 
 	return button
 
 func start_run() -> void:
-	runner.call("reset_runner")
-	director.call("start_run")
-	if GameStateMachine.current_state != GameStateMachine.State.RUNNING:
+	if GameStateMachine.current_state == GameStateMachine.State.PAUSED:
 		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
+	else:
+		runner.call("reset_runner")
+		director.call("start_run")
+		if GameStateMachine.current_state != GameStateMachine.State.RUNNING:
+			GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
 	_update_hud()
 
 func toggle_pause() -> void:

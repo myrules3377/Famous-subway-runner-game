@@ -64,6 +64,10 @@ func _run_tests() -> void:
 			failures.append("Difficulty did not advance after 150m")
 		if not is_equal_approx(float(runner.get("forward_speed")), 12.75):
 			failures.append("Progressive speed was not applied to runner")
+		game.call("toggle_pause")
+		game.call("start_run")
+		if not bool(state_machine.call("is_running")) or int(director.get("score")) != 156:
+			failures.append("Resume button reset the run instead of preserving progress")
 		var track: Node3D = game.get_node("Track")
 		runner.position.z = -101.0
 		director.call("_update_endless_track")
