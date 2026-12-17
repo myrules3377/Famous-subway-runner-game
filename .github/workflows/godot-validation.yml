@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   validate:
-    name: Godot 4.3 headless validation
+    name: Godot 4.3 validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,5 +35,12 @@ jobs:
       - name: Run foundation smoke tests
         run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/test_foundation.gd
 
-      - name: Boot scene smoke test
-        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 3
+      - name: Install virtual display for 3D scene validation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+
+      - name: Boot scene with software OpenGL
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: xvfb-run -a Godot_v4.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --quit-after 3
