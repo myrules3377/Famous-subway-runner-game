@@ -71,6 +71,8 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           EOF
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
@@ -78,8 +80,13 @@ jobs:
         run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
 
       - name: Export installable Android debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/.ci-debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
+          cp "$HOME/.android/debug.keystore" .ci-debug.keystore
           Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SubwayNexus-debug.apk
           test -s build/SubwayNexus-debug.apk
 
