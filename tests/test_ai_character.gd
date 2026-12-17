@@ -32,5 +32,14 @@ func _initialize() -> void:
 	})
 	assert(not unsafe_url.is_empty(), "Non-HTTPS model URLs must be rejected.")
 
+	var safe_archive := AI_SERVICE.validate_archive_entries(PackedStringArray(["weights/model.bin", "config.json"]))
+	assert(safe_archive.is_empty(), "Normal model archive paths should be accepted.")
+	var traversal_archive := AI_SERVICE.validate_archive_entries(PackedStringArray(["weights/../../outside.bin"]))
+	assert(not traversal_archive.is_empty(), "Archive path traversal must be rejected.")
+	var absolute_archive := AI_SERVICE.validate_archive_entries(PackedStringArray(["/system/model.bin"]))
+	assert(not absolute_archive.is_empty(), "Absolute archive paths must be rejected.")
+	var empty_archive := AI_SERVICE.validate_archive_entries(PackedStringArray())
+	assert(not empty_archive.is_empty(), "Empty model archives must be rejected.")
+
 	print("AI character package gate tests passed.")
 	quit(0)
