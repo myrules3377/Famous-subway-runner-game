@@ -32,6 +32,9 @@ func _run_tests() -> void:
 		runner.call("request_lane_change", 1)
 		if int(runner.get("lane_index")) != 1:
 			failures.append("Right lane request did not return to center")
+		runner.call("_handle_swipe", Vector2(-120.0, 0.0))
+		if int(runner.get("lane_index")) != 0:
+			failures.append("Left swipe did not change lane")
 		runner.call("request_lane_change", 1)
 		runner.call("request_lane_change", 1)
 		if int(runner.get("lane_index")) != 2:
@@ -66,6 +69,12 @@ func _run_tests() -> void:
 			failures.append("Restart flow did not begin a new run")
 		if int(runner.get("lane_index")) != 1:
 			failures.append("Restart did not reset runner to center lane")
+		# Exercise the actual barrier collision path, not only the signal callback.
+		runner.position = Vector3(0.0, 0.9, -22.5)
+		for _frame in 10:
+			await physics_frame
+		if int(state_machine.get("current_state")) != 4:
+			failures.append("Physical barrier collision did not trigger GAME_OVER")
 	game.queue_free()
 	await process_frame
 
