@@ -3,13 +3,13 @@
   "status": "research",
   "feature": "Subway Nexus Photo-to-Runner",
   "version": "",
-  "model_name": "",
+  "model_name": "Meta SAM 3D Body (candidate only)",
   "model_url": "",
   "sha256": "",
-  "license_name": "",
-  "license_url": "",
+  "license_name": "SAM License (candidate; full dependency review pending)",
+  "license_url": "https://github.com/facebookresearch/sam-3d-body/blob/main/LICENSE",
   "license_verified": false,
   "commercial_use_allowed": false,
   "runtime_adapter": "",
-  "notes": "No model is published here yet. The package remains disabled until its exact weights license, Android on-device runtime, memory use, and Godot integration are verified. No photo is uploaded to a server."
+  "notes": "SAM 3D Body is a research candidate, not an approved Android runtime. Official checkpoints require gated Hugging Face access and the official project documents a Python/PyTorch/Detectron2 stack. Do not enable download or inference until checkpoint redistribution, all dependency licenses, Android runtime compatibility, and exact package integrity are verified. Photos must remain on-device."
 }
