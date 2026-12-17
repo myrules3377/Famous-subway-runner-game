@@ -1,0 +1,39 @@
+name: Godot Foundation Validation
+
+on:
+  push:
+    branches:
+      - godot-phase-**
+  pull_request:
+    branches:
+      - main
+      - godot-phase-**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Godot 4.3 headless validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.3
+        shell: bash
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Import and parse project
+        run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
+
+      - name: Run foundation smoke tests
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/test_foundation.gd
+
+      - name: Boot scene smoke test
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 3

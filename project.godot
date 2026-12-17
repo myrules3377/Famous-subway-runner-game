@@ -1,0 +1,52 @@
+; Subway Nexus — Godot 4.3 foundation
+; Original 3D endless runner for Android. GL Compatibility maximizes device reach.
+
+config_version=5
+
+[application]
+config/name="Subway Nexus"
+config/description="An original 3D endless runner adventure."
+config/version="0.1.0"
+run/main_scene="res://scenes/boot.tscn"
+
+[autoload]
+EventBus="*res://scripts/core/event_bus.gd"
+GameStateMachine="*res://scripts/core/game_state_machine.gd"
+SaveService="*res://scripts/services/save_service.gd"
+SettingsService="*res://scripts/services/settings_service.gd"
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/handheld/orientation=1
+
+[input]
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventKey,"physical_keycode":4194311)]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"physical_keycode":4194313)]
+}
+jump={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventKey,"physical_keycode":4194320)]
+}
+slide={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventKey,"physical_keycode":4194322)]
+}
+pause={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
+}
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.012, 0.016, 0.03, 1)
+textures/default_filters/use_nearest_mipmap_filter=false

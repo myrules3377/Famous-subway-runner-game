@@ -1,0 +1,71 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/bootstrap/game_bootstrap.gd" id="1_boot"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_track"]
+size = Vector3(8, 0.4, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_track"]
+size = Vector3(8, 0.4, 30)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_runner"]
+radius = 0.42
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_runner"]
+radius = 0.42
+height = 1.8
+
+[node name="SubwayNexus" type="Node3D"]
+script = ExtResource("1_boot")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, 28, 0)
+shadow_enabled = true
+light_energy = 1.1
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 4.5, 8)
+rotation_degrees = Vector3(-14, 0, 0)
+current = true
+fov = 70.0
+
+[node name="Track" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, -5)
+
+[node name="TrackMesh" type="MeshInstance3D" parent="Track"]
+mesh = SubResource("BoxMesh_track")
+
+[node name="TrackCollision" type="CollisionShape3D" parent="Track"]
+shape = SubResource("BoxShape3D_track")
+
+[node name="RunnerPlaceholder" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0.9, 1)
+
+[node name="RunnerMesh" type="MeshInstance3D" parent="RunnerPlaceholder"]
+mesh = SubResource("CapsuleMesh_runner")
+
+[node name="RunnerCollision" type="CollisionShape3D" parent="RunnerPlaceholder"]
+shape = SubResource("CapsuleShape3D_runner")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="Hud"]
+offset_left = 20.0
+offset_top = 30.0
+offset_right = 700.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(1, 0.84, 0.2, 1)
+theme_override_font_sizes/font_size = 38
+text = "SUBWAY NEXUS"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Hud"]
+offset_left = 20.0
+offset_top = 92.0
+offset_right = 700.0
+offset_bottom = 145.0
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "GODOT FOUNDATION • PHASE 01"
+horizontal_alignment = 1
