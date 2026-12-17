@@ -8,6 +8,10 @@ extends Node3D
 var _hud: CanvasLayer
 var _status_label: Label
 var _start_button: Button
+var _ai_button: Button
+var _ai_panel: PanelContainer
+var _ai_status_label: Label
+var _ai_download_button: Button
 var _pause_button: Button
 var _game_over_panel: VBoxContainer
 var _distance_label: Label
@@ -17,6 +21,7 @@ func _ready() -> void:
 	runner.obstacle_hit.connect(_on_obstacle_hit)
 	EventBus.player_hit.connect(_on_player_hit)
 	director.stats_updated.connect(_on_stats_updated)
+	AICharacterService.status_changed.connect(_on_ai_status_changed)
 	if GameStateMachine.current_state != GameStateMachine.State.MENU:
 		GameStateMachine.transition_to(GameStateMachine.State.MENU)
 	_build_hud()
@@ -78,8 +83,11 @@ func _build_hud() -> void:
 	_distance_label.offset_top = 112
 	_distance_label.offset_bottom = 142
 	root.add_child(_distance_label)
-	_start_button = _make_button("START RUN", Vector2(0.25, 0.48), Vector2(0.75, 0.56), root)
+	_start_button = _make_button("START RUN", Vector2(0.25, 0.46), Vector2(0.75, 0.53), root)
 	_start_button.pressed.connect(start_run)
+	_ai_button = _make_button("✦  CREATE YOUR RUNNER", Vector2(0.16, 0.55), Vector2(0.84, 0.62), root)
+	_ai_button.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
+	_ai_button.pressed.connect(_show_ai_panel)
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
 	_pause_button.pressed.connect(toggle_pause)
 	_game_over_panel = VBoxContainer.new()
@@ -101,6 +109,73 @@ func _build_hud() -> void:
 	_game_over_panel.add_child(restart_button)
 	restart_button.pressed.connect(start_run)
 	_game_over_panel.visible = false
+	_build_ai_panel(root)
+
+func _build_ai_panel(root: Control) -> void:
+	_ai_panel = PanelContainer.new()
+	_ai_panel.anchor_left = 0.07
+	_ai_panel.anchor_top = 0.22
+	_ai_panel.anchor_right = 0.93
+	_ai_panel.anchor_bottom = 0.72
+	_ai_panel.visible = false
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035, 0.045, 0.075, 0.97)
+	panel_style.border_color = Color(1.0, 0.78, 0.18, 0.9)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(22)
+	panel_style.content_margin_left = 22
+	panel_style.content_margin_right = 22
+	panel_style.content_margin_top = 22
+	panel_style.content_margin_bottom = 22
+	_ai_panel.add_theme_stylebox_override("panel", panel_style)
+	root.add_child(_ai_panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 16)
+	_ai_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "AI RUNNER STUDIO"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 25)
+	heading.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+	content.add_child(heading)
+	var description := Label.new()
+	description.text = "Turn your own photo into a playable runner. The planned model will download once and process photos on this device — no photo-upload API."
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	description.add_theme_font_size_override("font_size", 16)
+	content.add_child(description)
+	_ai_status_label = Label.new()
+	_ai_status_label.text = "AI model is being checked for Android compatibility and commercial-use permission."
+	_ai_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ai_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ai_status_label.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
+	content.add_child(_ai_status_label)
+	var check_button := Button.new()
+	check_button.text = "CHECK MODEL AVAILABILITY"
+	check_button.custom_minimum_size = Vector2(0, 54)
+	content.add_child(check_button)
+	check_button.pressed.connect(AICharacterService.check_model)
+	_ai_download_button = Button.new()
+	_ai_download_button.text = "DOWNLOAD AI MODEL"
+	_ai_download_button.custom_minimum_size = Vector2(0, 54)
+	_ai_download_button.disabled = true
+	content.add_child(_ai_download_button)
+	_ai_download_button.pressed.connect(AICharacterService.download_model)
+	var close_button := Button.new()
+	close_button.text = "BACK TO GAME"
+	close_button.custom_minimum_size = Vector2(0, 48)
+	content.add_child(close_button)
+	close_button.pressed.connect(func() -> void: _ai_panel.visible = false)
+
+func _show_ai_panel() -> void:
+	_ai_panel.visible = true
+	_ai_status_label.text = "Model package is not published yet. Check again when a licensed Android runtime is ready."
+
+func _on_ai_status_changed(state: String, message: String, _progress: float) -> void:
+	if _ai_status_label != null:
+		_ai_status_label.text = message
+	if _ai_download_button != null:
+		_ai_download_button.disabled = state != "available"
 
 func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, parent: Control) -> Button:
 	var button := Button.new()
@@ -151,17 +226,21 @@ func _update_hud() -> void:
 			_status_label.text = "Swipe to move • Up to jump • Down to slide"
 			_start_button.text = "START RUN"
 			_start_button.visible = true
+			_ai_button.visible = true
 			_game_over_panel.visible = false
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
 			_start_button.visible = false
+			_ai_button.visible = false
 			_game_over_panel.visible = false
 		GameStateMachine.State.PAUSED:
 			_status_label.text = "PAUSED  •  Tap Ⅱ or press Escape to resume"
 			_start_button.text = "RESUME"
 			_start_button.visible = true
+			_ai_button.visible = false
 			_game_over_panel.visible = false
 		GameStateMachine.State.GAME_OVER:
 			_status_label.text = "Obstacle hit! Try another route."
 			_start_button.visible = false
+			_ai_button.visible = false
 			_game_over_panel.visible = true
