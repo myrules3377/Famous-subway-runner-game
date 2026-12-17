@@ -8,10 +8,10 @@ extends Node3D
 var _hud: CanvasLayer
 var _status_label: Label
 var _start_button: Button
-var _ai_button: Button
-var _ai_panel: PanelContainer
-var _ai_status_label: Label
-var _ai_download_button: Button
+var _character_button: Button
+var _character_panel: PanelContainer
+var _character_status: Label
+var _character_grid: GridContainer
 var _pause_button: Button
 var _game_over_panel: VBoxContainer
 var _distance_label: Label
@@ -21,7 +21,7 @@ func _ready() -> void:
 	runner.obstacle_hit.connect(_on_obstacle_hit)
 	EventBus.player_hit.connect(_on_player_hit)
 	director.stats_updated.connect(_on_stats_updated)
-	AICharacterService.status_changed.connect(_on_ai_status_changed)
+	CharacterCatalog.character_selected.connect(_on_character_selected)
 	if GameStateMachine.current_state != GameStateMachine.State.MENU:
 		GameStateMachine.transition_to(GameStateMachine.State.MENU)
 	_build_hud()
@@ -85,9 +85,9 @@ func _build_hud() -> void:
 	root.add_child(_distance_label)
 	_start_button = _make_button("START RUN", Vector2(0.25, 0.46), Vector2(0.75, 0.53), root)
 	_start_button.pressed.connect(start_run)
-	_ai_button = _make_button("✦  CREATE YOUR RUNNER", Vector2(0.16, 0.55), Vector2(0.84, 0.62), root)
-	_ai_button.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
-	_ai_button.pressed.connect(_show_ai_panel)
+	_character_button = _make_button("✦  CHARACTER GARAGE • 50 RUNNERS", Vector2(0.10, 0.55), Vector2(0.90, 0.62), root)
+	_character_button.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
+	_character_button.pressed.connect(_show_character_panel)
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
 	_pause_button.pressed.connect(toggle_pause)
 	_game_over_panel = VBoxContainer.new()
@@ -109,73 +109,78 @@ func _build_hud() -> void:
 	_game_over_panel.add_child(restart_button)
 	restart_button.pressed.connect(start_run)
 	_game_over_panel.visible = false
-	_build_ai_panel(root)
+	_build_character_panel(root)
 
-func _build_ai_panel(root: Control) -> void:
-	_ai_panel = PanelContainer.new()
-	_ai_panel.anchor_left = 0.07
-	_ai_panel.anchor_top = 0.22
-	_ai_panel.anchor_right = 0.93
-	_ai_panel.anchor_bottom = 0.72
-	_ai_panel.visible = false
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.035, 0.045, 0.075, 0.97)
-	panel_style.border_color = Color(1.0, 0.78, 0.18, 0.9)
-	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(22)
-	panel_style.content_margin_left = 22
-	panel_style.content_margin_right = 22
-	panel_style.content_margin_top = 22
-	panel_style.content_margin_bottom = 22
-	_ai_panel.add_theme_stylebox_override("panel", panel_style)
-	root.add_child(_ai_panel)
+func _build_character_panel(root: Control) -> void:
+	_character_panel = PanelContainer.new()
+	_character_panel.anchor_left = 0.04
+	_character_panel.anchor_top = 0.14
+	_character_panel.anchor_right = 0.96
+	_character_panel.anchor_bottom = 0.88
+	_character_panel.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.035, 0.06, 0.98)
+	style.border_color = Color(1.0, 0.78, 0.18, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(20)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 14
+	style.content_margin_bottom = 14
+	_character_panel.add_theme_stylebox_override("panel", style)
+	root.add_child(_character_panel)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 16)
-	_ai_panel.add_child(content)
+	content.add_theme_constant_override("separation", 10)
+	_character_panel.add_child(content)
 	var heading := Label.new()
-	heading.text = "AI RUNNER STUDIO"
+	heading.text = "NEXUS CHARACTER GARAGE"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 25)
+	heading.add_theme_font_size_override("font_size", 22)
 	heading.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
 	content.add_child(heading)
-	var description := Label.new()
-	description.text = "Choose a fully clothed photo you own or have permission to use. The planned AI will process it on this device; your photo will not be uploaded. The 3D AI model is still being adapted for Android."
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	description.add_theme_font_size_override("font_size", 16)
-	content.add_child(description)
-	_ai_status_label = Label.new()
-	_ai_status_label.text = "Research candidate: Meta SAM 3D Body. Android inference is not ready, so model download and photo processing are disabled."
-	_ai_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ai_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ai_status_label.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
-	content.add_child(_ai_status_label)
-	var check_button := Button.new()
-	check_button.text = "CHECK MODEL AVAILABILITY"
-	check_button.custom_minimum_size = Vector2(0, 54)
-	content.add_child(check_button)
-	check_button.pressed.connect(AICharacterService.check_model)
-	_ai_download_button = Button.new()
-	_ai_download_button.text = "DOWNLOAD AI MODEL"
-	_ai_download_button.custom_minimum_size = Vector2(0, 54)
-	_ai_download_button.disabled = true
-	content.add_child(_ai_download_button)
-	_ai_download_button.pressed.connect(AICharacterService.download_model)
+	_character_status = Label.new()
+	_character_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_character_status.text = "50 original runners • 100% offline"
+	content.add_child(_character_status)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(scroll)
+	_character_grid = GridContainer.new()
+	_character_grid.columns = 2
+	_character_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_character_grid.add_theme_constant_override("h_separation", 8)
+	_character_grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(_character_grid)
+	for character_id in CharacterCatalog.CHARACTER_COUNT:
+		var button := Button.new()
+		button.text = "%02d  •  %s" % [character_id + 1, CharacterCatalog.get_character_name(character_id)]
+		button.custom_minimum_size = Vector2(0, 52)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_select_character.bind(character_id))
+		_character_grid.add_child(button)
 	var close_button := Button.new()
 	close_button.text = "BACK TO GAME"
 	close_button.custom_minimum_size = Vector2(0, 48)
+	close_button.pressed.connect(func() -> void: _character_panel.visible = false)
 	content.add_child(close_button)
-	close_button.pressed.connect(func() -> void: _ai_panel.visible = false)
+	_refresh_character_status()
 
-func _show_ai_panel() -> void:
-	_ai_panel.visible = true
-	_ai_status_label.text = "The selected AI candidate still needs an Android inference adapter and verified checkpoint redistribution. No photo is uploaded."
+func _show_character_panel() -> void:
+	_character_panel.visible = true
+	_refresh_character_status()
 
-func _on_ai_status_changed(state: String, message: String, _progress: float) -> void:
-	if _ai_status_label != null:
-		_ai_status_label.text = message
-	if _ai_download_button != null:
-		_ai_download_button.disabled = state != "available"
+func _select_character(character_id: int) -> void:
+	if CharacterCatalog.select_character(character_id):
+		_refresh_character_status()
+
+func _on_character_selected(character_id: int) -> void:
+	_refresh_character_status()
+	if _character_status != null:
+		_character_status.text = "Selected: %s • Saved on this device" % CharacterCatalog.get_character_name(character_id)
+
+func _refresh_character_status() -> void:
+	if _character_status != null:
+		_character_status.text = "Selected: %s • 50 original offline runners" % CharacterCatalog.get_character_name(CharacterCatalog.selected_id)
 
 func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, parent: Control) -> Button:
 	var button := Button.new()
@@ -226,7 +231,7 @@ func _update_hud() -> void:
 			_status_label.text = "Swipe to move • Up to jump • Down to slide"
 			_start_button.text = "START RUN"
 			_start_button.visible = true
-			_ai_button.visible = true
+			_character_button.visible = true
 			_game_over_panel.visible = false
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
