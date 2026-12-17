@@ -83,6 +83,61 @@ func _on_package_completed(result: int, response_code: int, _headers: PackedStri
 	current_state = State.RUNTIME_PENDING
 	status_changed.emit("runtime_pending", "Model package verified. Android inference runtime is not installed yet.", 1.0)
 
+static func validate_archive_entries(entries: PackedStringArray) -> String:
+	if entries.is_empty():
+		return "The model archive is empty."
+	if entries.size() > 20000:
+		return "The model archive contains too many files."
+	for entry in entries:
+		var normalized := entry.replace("\\\\", "/")
+		if normalized.begins_with("/") or normalized.contains(":"):
+			return "The model archive contains an unsafe file path."
+		for segment in normalized.split("/"):
+			if segment == ".." or segment == ".":
+				return "The model archive contains an unsafe file path."
+	return ""
+
+func install_verified_package() -> bool:
+	if not FileAccess.file_exists(PACKAGE_PATH):
+		_fail("The verified model package is missing.")
+		return false
+	var archive := ZIPReader.new()
+	var open_error := archive.open(PACKAGE_PATH)
+	if open_error != OK:
+		_fail("The model package is not a readable ZIP archive.")
+		return false
+	var entries := archive.get_files()
+	var path_error := validate_archive_entries(entries)
+	if not path_error.is_empty():
+		archive.close()
+		_fail(path_error)
+		return false
+	var install_dir := MODEL_DIR + "/installed"
+	var absolute_install := ProjectSettings.globalize_path(install_dir)
+	DirAccess.make_dir_recursive_absolute(absolute_install)
+	for entry in entries:
+		if entry.ends_with("/"):
+			continue
+		var bytes := archive.read_file(entry)
+		if bytes.is_empty():
+			archive.close()
+			_fail("A model package file could not be read.")
+			return false
+		var destination := install_dir.path_join(entry)
+		var parent := destination.get_base_dir()
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(parent))
+		var output := FileAccess.open(destination, FileAccess.WRITE)
+		if output == null:
+			archive.close()
+			_fail("The model package could not be installed on this device.")
+			return false
+		output.store_buffer(bytes)
+		output.close()
+	archive.close()
+	current_state = State.PACKAGE_READY
+	status_changed.emit("package_ready", "Verified model files are installed locally. Android inference still requires its approved runtime.", 1.0)
+	return true
+
 static func validate_manifest(data: Dictionary) -> String:
 	if str(data.get("status", "")) != "ready":
 		return "The AI model is still being checked for Android compatibility and licensing."
