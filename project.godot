@@ -14,7 +14,7 @@ EventBus="*res://scripts/core/event_bus.gd"
 GameStateMachine="*res://scripts/core/game_state_machine.gd"
 SaveService="*res://scripts/services/save_service.gd"
 SettingsService="*res://scripts/services/settings_service.gd"
-AICharacterService="*res://scripts/services/ai_character_service.gd"
+CharacterCatalog="*res://scripts/services/character_catalog.gd"
 
 [display]
 window/size/viewport_width=720
