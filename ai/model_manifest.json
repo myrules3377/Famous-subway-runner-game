@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "research",
+  "feature": "Subway Nexus Photo-to-Runner",
+  "version": "",
+  "model_name": "",
+  "model_url": "",
+  "sha256": "",
+  "license_name": "",
+  "license_url": "",
+  "license_verified": false,
+  "commercial_use_allowed": false,
+  "runtime_adapter": "",
+  "notes": "No model is published here yet. The package remains disabled until its exact weights license, Android on-device runtime, memory use, and Godot integration are verified. No photo is uploaded to a server."
+}
