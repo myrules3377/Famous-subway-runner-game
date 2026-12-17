@@ -13,11 +13,11 @@
 - Deterministic random seed hook for reproducible automated checks.
 
 ## Acceptance
-- [ ] Godot 4.3 import and script parsing.
-- [ ] Phase 1 foundation regression tests.
-- [ ] Phase 2 movement and collision regression tests.
-- [ ] Phase 3 director tests.
-- [ ] 3D scene boot with software OpenGL.
+- [x] Godot 4.3 import and script parsing.
+- [x] Phase 1 foundation regression tests.
+- [x] Phase 2 movement and collision regression tests.
+- [x] Phase 3 director tests (seed reproducibility, 200 fair patterns, scoring, speed ramp, difficulty, pause/resume, track recycling, spawning and restart cleanup).
+- [x] 3D scene boot with software OpenGL.
 - Android physical-device playtest is reserved for Phase 12 release validation.
 
 ## Tuning defaults
@@ -25,3 +25,6 @@
 - Speed step: +0.75 m/s every 100m.
 - Difficulty: +1 level every 150m.
 - Wave spacing: starts at 34m, decreases with difficulty to a 22m floor.
+
+## CI evidence
+Successful Godot 4.3 validation run: https://github.com/myrules3377/Famous-subway-runner-game/actions/runs/50134898941
