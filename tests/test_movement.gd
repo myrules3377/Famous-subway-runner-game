@@ -62,7 +62,7 @@ func _run_tests() -> void:
 		if int(state_machine.get("current_state")) != 4:
 			failures.append("Obstacle hit did not end the run")
 		game.call("start_run")
-		if not GameStateMachine.is_running():
+		if not bool(state_machine.call("is_running")):
 			failures.append("Restart flow did not begin a new run")
 		if int(runner.get("lane_index")) != 1:
 			failures.append("Restart did not reset runner to center lane")
