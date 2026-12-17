@@ -79,6 +79,9 @@ func _run_tests() -> void:
 			failures.append("Restart flow did not begin a new run")
 		if int(runner.get("lane_index")) != 1:
 			failures.append("Restart did not reset runner to center lane")
+		# Phase 3 moved obstacle creation into the Gameplay Director.
+		game.get_node("GameplayDirector").call("_spawn_obstacle", 1, "barrier", -24.0)
+		await process_frame
 		# Exercise the actual barrier collision path, not only the signal callback.
 		runner.position = Vector3(0.0, 0.9, -22.5)
 		for _frame in 10:

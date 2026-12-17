@@ -56,6 +56,20 @@ func _run_tests() -> void:
 			failures.append("New run did not reset score and distance")
 		if not is_equal_approx(float(runner.get("forward_speed")), 12.0):
 			failures.append("Runner did not receive director base speed")
+		director.set("_next_spawn_distance", 999999.0)
+		director.call("_process", 13.0)
+		if int(director.get("score")) != 156:
+			failures.append("Distance-based score did not advance")
+		if int(director.get("difficulty_level")) != 2:
+			failures.append("Difficulty did not advance after 150m")
+		if not is_equal_approx(float(runner.get("forward_speed")), 12.75):
+			failures.append("Progressive speed was not applied to runner")
+		var track: Node3D = game.get_node("Track")
+		runner.position.z = -101.0
+		director.call("_update_endless_track")
+		if absf(runner.global_position.z - track.global_position.z) > 60.0:
+			failures.append("Endless track reposition left runner outside track segment")
+		director.call("start_run")
 		director.call("_spawn_wave", -40.0)
 		await process_frame
 		var spawned := get_nodes_in_group("director_spawned_hazards")
