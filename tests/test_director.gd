@@ -33,6 +33,12 @@ func _run_tests() -> void:
 		if float(director.call("get_wave_gap")) < 22.0:
 			failures.append("Wave gap dropped below fairness minimum")
 		director.call("set_random_seed", 20261218)
+		var seeded_pattern: Array = director.call("generate_pattern")
+		director.call("set_random_seed", 20261218)
+		var repeated_pattern: Array = director.call("generate_pattern")
+		if seeded_pattern != repeated_pattern:
+			failures.append("Fixed random seed did not reproduce the same obstacle pattern")
+		director.call("set_random_seed", 20261218)
 		for _iteration in 200:
 			var pattern: Array = director.call("generate_pattern")
 			if pattern.is_empty() or pattern.size() > 2:

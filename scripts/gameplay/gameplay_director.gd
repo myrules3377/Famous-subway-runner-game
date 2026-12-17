@@ -77,7 +77,12 @@ func generate_pattern() -> Array[Dictionary]:
 	var double_chance := minf(0.25 + float(difficulty_level - 1) * 0.07, 0.8)
 	var obstacle_count := 2 if _rng.randf() < double_chance else 1
 	var lanes: Array[int] = [0, 1, 2]
-	lanes.shuffle()
+	# Fisher-Yates shuffle driven by this director's RNG for reproducible runs/tests.
+	for index in range(lanes.size() - 1, 0, -1):
+		var swap_index := _rng.randi_range(0, index)
+		var temporary_lane: int = lanes[index]
+		lanes[index] = lanes[swap_index]
+		lanes[swap_index] = temporary_lane
 	for index in obstacle_count:
 		var kind := "barrier" if _rng.randf() < 0.55 else "gate"
 		pattern.append({"lane": lanes[index], "kind": kind})
