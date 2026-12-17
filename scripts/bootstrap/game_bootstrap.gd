@@ -236,16 +236,16 @@ func _update_hud() -> void:
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
 			_start_button.visible = false
-			_ai_button.visible = false
+			_character_button.visible = false
 			_game_over_panel.visible = false
 		GameStateMachine.State.PAUSED:
 			_status_label.text = "PAUSED  •  Tap Ⅱ or press Escape to resume"
 			_start_button.text = "RESUME"
 			_start_button.visible = true
-			_ai_button.visible = false
+			_character_button.visible = false
 			_game_over_panel.visible = false
 		GameStateMachine.State.GAME_OVER:
 			_status_label.text = "Obstacle hit! Try another route."
 			_start_button.visible = false
-			_ai_button.visible = false
+			_character_button.visible = false
 			_game_over_panel.visible = true
