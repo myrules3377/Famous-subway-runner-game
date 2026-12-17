@@ -23,6 +23,7 @@ var difficulty_level: int = 1
 var current_speed: float = 12.0
 var _next_spawn_distance: float = 0.0
 var _rng := RandomNumberGenerator.new()
+var _spawned_hazards: Array[StaticBody3D] = []
 
 func _ready() -> void:
 	_rng.randomize()
@@ -125,16 +126,25 @@ func _spawn_obstacle(lane_index: int, kind: String, world_z: float) -> void:
 	obstacle.add_child(mesh_instance)
 	obstacle.add_child(collision)
 	add_child(obstacle)
+	_spawned_hazards.append(obstacle)
 
 func _cleanup_passed_hazards() -> void:
-	for hazard in get_tree().get_nodes_in_group("director_spawned_hazards"):
-		if is_instance_valid(hazard) and runner.global_position.z < hazard.global_position.z - 5.0:
+	for hazard in _spawned_hazards.duplicate():
+		if not is_instance_valid(hazard):
+			_spawned_hazards.erase(hazard)
+		elif runner.global_position.z < hazard.global_position.z - 5.0:
+			hazard.remove_from_group("director_spawned_hazards")
+			hazard.remove_from_group("hazards")
+			_spawned_hazards.erase(hazard)
 			hazard.queue_free()
 
 func _clear_spawned_hazards() -> void:
-	for hazard in get_tree().get_nodes_in_group("director_spawned_hazards"):
+	for hazard in _spawned_hazards:
 		if is_instance_valid(hazard):
-			hazard.free()
+			hazard.remove_from_group("director_spawned_hazards")
+			hazard.remove_from_group("hazards")
+			hazard.queue_free()
+	_spawned_hazards.clear()
 
 func _update_endless_track() -> void:
 	if runner.global_position.z < track.global_position.z - track_length * 0.375:
