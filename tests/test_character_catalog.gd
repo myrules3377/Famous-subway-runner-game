@@ -6,18 +6,18 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var failures: Array[String] = []
-	var catalog := load("res://scripts/services/character_catalog.gd").new()
+	var catalog: Node = (load("res://scripts/services/character_catalog.gd") as Script).new()
 	root.add_child(catalog)
 	await process_frame
-	if catalog.get_character_count() != 50:
+	if catalog.call("get_character_count") != 50:
 		failures.append("Catalog must expose exactly 50 characters.")
 	for index in 50:
-		var label: String = catalog.get_character_name(index)
+		var label: String = catalog.call("get_character_name", index)
 		if label.is_empty():
 			failures.append("Character %d has no display name." % index)
-	if catalog.select_character(49) and int(catalog.selected_id) != 49:
+	if bool(catalog.call("select_character", 49)) and int(catalog.get("selected_id")) != 49:
 		failures.append("Last character could not be selected.")
-	if catalog.select_character(50):
+	if bool(catalog.call("select_character", 50)):
 		failures.append("Out-of-range character selection was accepted.")
 	var visual_script = load("res://scripts/characters/runner_character_visual.gd")
 	if visual_script == null:
