@@ -28,6 +28,8 @@ func _run() -> void:
 			visual.set_script(visual_script)
 			root.add_child(visual)
 			visual.call("setup", index)
+			if not is_equal_approx(visual.position.y, -0.9):
+				failures.append("Character %d is not grounded at runner origin." % index)
 			if visual.get_child_count() < 8:
 				failures.append("Character %d did not build its expected visual parts." % index)
 			visual.free()
