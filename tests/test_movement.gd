@@ -18,6 +18,8 @@ func _run_tests() -> void:
 	await physics_frame
 	await physics_frame
 	var runner: Node = game.get_node_or_null("Runner")
+	var director: Node = game.get_node("GameplayDirector")
+	director.set("render_hazard_meshes", false)
 	if runner == null:
 		failures.append("Runner CharacterBody3D missing")
 	else:

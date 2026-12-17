@@ -20,6 +20,7 @@ func _run_tests() -> void:
 	if director == null or runner == null:
 		failures.append("GameplayDirector or Runner missing")
 	else:
+		director.set("render_hazard_meshes", false)
 		if not is_equal_approx(float(director.call("calculate_speed", 0.0)), 12.0):
 			failures.append("Base run speed is incorrect")
 		if not is_equal_approx(float(director.call("calculate_speed", 100.0)), 12.75):

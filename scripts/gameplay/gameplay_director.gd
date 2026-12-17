@@ -13,6 +13,7 @@ signal wave_spawned(obstacle_count: int, safe_lane: int)
 @export var base_wave_gap: float = 34.0
 @export var minimum_wave_gap: float = 22.0
 @export var track_length: float = 120.0
+@export var render_hazard_meshes: bool = true
 
 @onready var runner: CharacterBody3D = get_node("../Runner")
 @onready var track: StaticBody3D = get_node("../Track")
@@ -109,21 +110,22 @@ func _spawn_obstacle(lane_index: int, kind: String, world_z: float) -> void:
 	obstacle.add_to_group("hazards")
 	obstacle.add_to_group("director_spawned_hazards")
 	obstacle.position = Vector3(float(lane_index - 1) * 2.4, 0.0, world_z)
-	var mesh_instance := MeshInstance3D.new()
-	var collision := CollisionShape3D.new()
-	var box_mesh := BoxMesh.new()
-	var box_shape := BoxShape3D.new()
+	var obstacle_size := Vector3(1.7, 0.8, 0.8)
 	if kind == "gate":
-		box_mesh.size = Vector3(1.7, 0.35, 0.8)
-		box_shape.size = box_mesh.size
+		obstacle_size = Vector3(1.7, 0.35, 0.8)
 		obstacle.position.y = 1.65
 	else:
-		box_mesh.size = Vector3(1.7, 0.8, 0.8)
-		box_shape.size = box_mesh.size
 		obstacle.position.y = 0.4
-	mesh_instance.mesh = box_mesh
+	var box_shape := BoxShape3D.new()
+	box_shape.size = obstacle_size
+	var collision := CollisionShape3D.new()
 	collision.shape = box_shape
-	obstacle.add_child(mesh_instance)
+	if render_hazard_meshes:
+		var box_mesh := BoxMesh.new()
+		box_mesh.size = obstacle_size
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.mesh = box_mesh
+		obstacle.add_child(mesh_instance)
 	obstacle.add_child(collision)
 	add_child(obstacle)
 	_spawned_hazards.append(obstacle)
