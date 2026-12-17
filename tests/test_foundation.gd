@@ -32,6 +32,19 @@ func _run_tests() -> void:
 		if state_machine.current_state != 2:
 			failures.append("State machine ended in unexpected state")
 
+	var boot_scene := load("res://scenes/boot.tscn") as PackedScene
+	if boot_scene == null:
+		failures.append("Boot scene could not be loaded")
+	else:
+		var preview := boot_scene.instantiate()
+		var track_mesh := preview.get_node_or_null("Track/TrackMesh") as MeshInstance3D
+		var runner_mesh := preview.get_node_or_null("RunnerPlaceholder/RunnerMesh") as MeshInstance3D
+		if track_mesh == null or track_mesh.mesh == null:
+			failures.append("Track mesh resource is missing")
+		if runner_mesh == null or runner_mesh.mesh == null:
+			failures.append("Runner placeholder mesh resource is missing")
+		preview.free()
+
 	if save_service != null:
 		var sample := {"best_score": 1234, "total_coins": 25, "runs_completed": 3}
 		if not save_service.save_profile(sample):
