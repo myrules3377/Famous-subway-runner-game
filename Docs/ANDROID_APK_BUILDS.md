@@ -20,3 +20,18 @@ Every push to a `godot-phase-*` branch runs the Android APK workflow after proje
 - The artifact is retained by GitHub Actions for 14 days.
 - CI export success proves that an APK was produced; it does not replace real-device testing.
 - No release signing password or private keystore is stored in this repository.
+
+
+## Signed Release APK setup
+
+The Android workflow now exports **Release only**. It requires a persistent signing key stored as GitHub Actions repository secrets. Do not commit a keystore or its passwords to the repository.
+
+Required repository secrets:
+- `ANDROID_KEYSTORE_BASE64`: Base64 text of the permanent Java keystore file.
+- `ANDROID_KEYSTORE_PASSWORD`: keystore password.
+- `ANDROID_KEY_ALIAS`: signing key alias.
+- `ANDROID_KEY_PASSWORD`: key password.
+
+Create the keystore once and keep a secure offline backup. The same keystore must be used for every future update of the app; losing it can prevent updates to existing installations. Add these values under GitHub repository Settings → Secrets and variables → Actions. The workflow intentionally stops with a clear error if any secret is missing; it never substitutes a temporary debug key or labels a debug build as Release.
+
+When signing secrets are present, the workflow exports `build/SubwayNexus-release.apk` and uploads the `Subway-Nexus-Android-Release-APK` artifact. APK size is printed in the build log in MiB.
