@@ -24,6 +24,7 @@ var _info_panel: PanelContainer
 var _season_button: Button
 var _event_button: Button
 var _wallet_button: Button
+var _token_button: Button
 var _progress_button: Button
 var _camera_fov_target: float = 68.0
 
@@ -94,10 +95,10 @@ func _build_hud() -> void:
 	_wallet_button.add_theme_font_size_override("font_size", 13)
 	_wallet_button.add_theme_color_override("font_color", Color("#ffd166"))
 	_wallet_button.pressed.connect(_show_wallet_page)
-	var premium_wallet := _make_button("✦  0 TOKENS", Vector2(0.63, 0.015), Vector2(0.96, 0.065), root)
-	premium_wallet.add_theme_font_size_override("font_size", 13)
-	premium_wallet.add_theme_color_override("font_color", Color("#00e5ff"))
-	premium_wallet.pressed.connect(_show_wallet_page)
+	_token_button = _make_button("✦  0 TOKENS", Vector2(0.63, 0.015), Vector2(0.96, 0.065), root)
+	_token_button.add_theme_font_size_override("font_size", 13)
+	_token_button.add_theme_color_override("font_color", Color("#00e5ff"))
+	_token_button.pressed.connect(_show_wallet_page)
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 17)
@@ -393,6 +394,9 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	)
 	content.add_child(close_button)
 	_info_panel.visible = true
+	_wallet_button.visible = false
+	_token_button.visible = false
+	_progress_button.visible = false
 	_start_button.visible = false
 	_character_button.visible = false
 	_season_button.visible = false
@@ -609,6 +613,9 @@ func _show_character_panel() -> void:
 	if not is_instance_valid(_character_panel):
 		return
 	_character_panel.visible = true
+	_wallet_button.visible = false
+	_token_button.visible = false
+	_progress_button.visible = false
 	_start_button.visible = false
 	_season_button.visible = false
 	_event_button.visible = false
@@ -758,6 +765,9 @@ func _update_hud() -> void:
 	match GameStateMachine.current_state:
 		GameStateMachine.State.MENU:
 			_status_label.text = "YOUR NEXT RUN STARTS HERE  •  SWIPE TO PLAY"
+			_wallet_button.visible = true
+			_token_button.visible = true
+			_progress_button.visible = true
 			_distance_label.visible = false
 			_start_button.text = "▶  START RUN"
 			_season_button.visible = true
@@ -770,6 +780,9 @@ func _update_hud() -> void:
 			_set_navigation_visible(true)
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
+			_wallet_button.visible = false
+			_token_button.visible = false
+			_progress_button.visible = false
 			_distance_label.visible = true
 			_season_button.visible = false
 			_event_button.visible = false
@@ -781,6 +794,9 @@ func _update_hud() -> void:
 			_set_navigation_visible(false)
 		GameStateMachine.State.PAUSED:
 			_status_label.text = "PAUSED  •  Tap RESUME or press Escape"
+			_wallet_button.visible = false
+			_token_button.visible = false
+			_progress_button.visible = false
 			_distance_label.visible = true
 			_season_button.visible = false
 			_event_button.visible = false
@@ -793,6 +809,9 @@ func _update_hud() -> void:
 			_set_navigation_visible(false)
 		GameStateMachine.State.GAME_OVER:
 			_status_label.text = "Obstacle hit! Ready for another run?"
+			_wallet_button.visible = false
+			_token_button.visible = false
+			_progress_button.visible = false
 			_distance_label.visible = true
 			_season_button.visible = false
 			_event_button.visible = false
