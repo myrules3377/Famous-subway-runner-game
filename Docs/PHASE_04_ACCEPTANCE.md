@@ -27,9 +27,9 @@
 - [x] Phase 2 movement tests.
 - [x] Phase 3 gameplay tests.
 - [x] Phase 3.5 character catalog tests.
-- [x] Phase 4 world design and graphics UI tests.
+- [ ] Phase 4 visual/HUD regression tests (rerun required after the autoload-test fix).
 - [x] 3D scene boot under software OpenGL.
-- [x] Android debug APK export.
+- [ ] Android debug APK export for the latest visual-repair commit.
 
 ## Device-only acceptance
 - [ ] Install and visually inspect on a physical Android phone, including the revised game-over layout and character readability.
