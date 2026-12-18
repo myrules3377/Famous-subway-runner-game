@@ -22,6 +22,9 @@ func _run_tests() -> void:
 			failures.append("Selected procedural 3D character is missing from the runner")
 		elif character_visual.get_child_count() < 18:
 			failures.append("Runner character is missing the expected detailed outfit and face parts")
+	var character_preview := game.get("_character_preview_visual") as Node3D
+	if character_preview == null or character_preview.get_child_count() < 18:
+		failures.append("Character Garage must show the selected detailed 3D character in its live preview")
 	var character_grid := game.get("_character_grid") as GridContainer
 	if character_grid == null:
 		failures.append("Character Garage visual card grid is missing")
