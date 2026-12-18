@@ -286,12 +286,7 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 12)
 	_info_panel.add_child(content)
-	var eyebrow := Label.new()
-	eyebrow.text = "SUBWAY NEXUS  /  OFFLINE GAME INTERFACE"
-	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	eyebrow.add_theme_font_size_override("font_size", 10)
-	eyebrow.add_theme_color_override("font_color", Color("#00d9f5"))
-	content.add_child(eyebrow)
+	var sections := body_text.split("\n\n", false)
 	var title_label := Label.new()
 	title_label.text = title_text
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -299,6 +294,12 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	title_label.add_theme_color_override("font_color", Color("#ffd166"))
 	title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.7, 0.9, 0.45))
 	content.add_child(title_label)
+	var summary_label := Label.new()
+	summary_label.text = sections[0] if not sections.is_empty() else body_text
+	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary_label.add_theme_font_size_override("font_size", 15)
+	summary_label.add_theme_color_override("font_color", Color("#e8f2ff"))
+	content.add_child(summary_label)
 	var divider := ColorRect.new()
 	divider.custom_minimum_size = Vector2(0, 2)
 	divider.color = Color(0.0, 0.78, 0.92, 0.72)
@@ -311,8 +312,7 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cards.add_theme_constant_override("separation", 10)
 	scroll.add_child(cards)
-	var sections := body_text.split("\n\n", false)
-	for section_index in range(sections.size()):
+	for section_index in range(1, sections.size()):
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var card_style := StyleBoxFlat.new()
@@ -361,7 +361,6 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	_character_button.visible = false
 	_season_button.visible = false
 	_event_button.visible = false
-	_set_graphics_controls_visible(false)
 	_set_navigation_visible(false)
 
 
@@ -770,7 +769,7 @@ func _set_navigation_visible(should_show: bool) -> void:
 	for button in _bottom_nav_buttons:
 		if is_instance_valid(button):
 			button.visible = should_show
-	if is_instance_valid(_info_panel) and not should_show:
+	if is_instance_valid(_info_panel) and not should_show and GameStateMachine.current_state != GameStateMachine.State.MENU:
 		_info_panel.visible = false
 
 func _set_graphics_controls_visible(should_show: bool) -> void:
