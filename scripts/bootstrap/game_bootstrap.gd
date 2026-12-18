@@ -202,17 +202,17 @@ func _build_character_panel(root: Control) -> void:
 	content.add_theme_constant_override("separation", 10)
 	_character_panel.add_child(content)
 	var heading := Label.new()
-	heading.text = "NEXUS CHARACTER GARAGE"
+	heading.text = "NEXUS VIP CHARACTER VAULT"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 22)
-	heading.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_color_override("font_color", Color(1.0, 0.78, 0.18))
 	content.add_child(heading)
 	_character_status = Label.new()
 	_character_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_character_status.text = "50 original runners • 100% offline"
+	_character_status.text = "50 UNIQUE RUNNERS  •  PREMIUM 3D PREVIEW  •  OFFLINE"
 	content.add_child(_character_status)
 	var preview_container := SubViewportContainer.new()
-	preview_container.custom_minimum_size = Vector2(0, 210)
+	preview_container.custom_minimum_size = Vector2(0, 238)
 	preview_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_container.stretch = true
 	content.add_child(preview_container)
@@ -255,11 +255,11 @@ func _build_character_panel(root: Control) -> void:
 	scroll.add_child(_character_grid)
 	for character_id in CharacterCatalog.CHARACTER_COUNT:
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(0, 112)
+		card.custom_minimum_size = Vector2(0, 124)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var card_style := StyleBoxFlat.new()
-		card_style.bg_color = Color(0.035, 0.075, 0.12, 0.98)
-		card_style.border_color = Color(0.0, 0.72, 0.9, 0.55)
+		card_style.bg_color = Color(0.025, 0.045, 0.085, 0.99)
+		card_style.border_color = Color(0.78, 0.56, 0.18, 0.72)
 		card_style.set_border_width_all(1)
 		card_style.set_corner_radius_all(14)
 		card_style.content_margin_left = 7
@@ -272,10 +272,10 @@ func _build_character_panel(root: Control) -> void:
 		card_content.add_theme_constant_override("separation", 5)
 		card.add_child(card_content)
 		var portrait := Label.new()
-		portrait.text = "✦  %02d" % (character_id + 1)
+		portrait.text = "✦  VIP RUNNER  %02d" % (character_id + 1)
 		portrait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		portrait.add_theme_font_size_override("font_size", 22)
-		portrait.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
+		portrait.add_theme_font_size_override("font_size", 14)
+		portrait.add_theme_color_override("font_color", Color(1.0, 0.79, 0.25))
 		card_content.add_child(portrait)
 		var character_name := Label.new()
 		character_name.text = CharacterCatalog.get_character_name(character_id)
@@ -284,7 +284,7 @@ func _build_character_panel(root: Control) -> void:
 		character_name.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0))
 		card_content.add_child(character_name)
 		var button := Button.new()
-		button.text = "SELECT" if character_id != CharacterCatalog.selected_id else "✓ SELECTED"
+		button.text = "UNLOCKED • SELECT" if character_id != CharacterCatalog.selected_id else "★ ACTIVE RUNNER"
 		button.custom_minimum_size = Vector2(0, 34)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 12)
@@ -325,7 +325,7 @@ func _refresh_character_status() -> void:
 				continue
 			var select_button := content.get_child(2) as Button
 			if select_button != null:
-				select_button.text = "✓ SELECTED" if character_id == CharacterCatalog.selected_id else "SELECT"
+				select_button.text = "★ ACTIVE RUNNER" if character_id == CharacterCatalog.selected_id else "UNLOCKED • SELECT"
 			var card_style := StyleBoxFlat.new()
 			var selected := character_id == CharacterCatalog.selected_id
 			card_style.bg_color = Color(0.12, 0.105, 0.055, 0.99) if selected else Color(0.035, 0.075, 0.12, 0.98)
