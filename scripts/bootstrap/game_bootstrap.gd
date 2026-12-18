@@ -230,13 +230,13 @@ func _build_info_panel(root: Control) -> void:
 func _on_top_navigation(key: String) -> void:
 	match key:
 		"profile":
-			_show_info_panel("RUNNER PROFILE", "YOUR NEXUS PROFILE\\nSelected runner: %s\\nOffline profile is saved on this device." % CharacterCatalog.get_character_name(CharacterCatalog.selected_id))
+			_show_info_panel("RUNNER PROFILE", "YOUR NEXUS PROFILE\nSelected runner: %s\nOffline profile is saved on this device." % CharacterCatalog.get_character_name(CharacterCatalog.selected_id))
 		"records":
-			_show_info_panel("RUN RECORDS", "BEST SESSION\\nScore: %d\\nDistance: %dm\\nCurrent speed: %.1f" % [int(director.get("score")), int(director.get("distance_meters")), float(director.get("current_speed"))])
+			_show_info_panel("RUN RECORDS", "BEST SESSION\nScore: %d\nDistance: %dm\nCurrent speed: %.1f" % [int(director.get("score")), int(director.get("distance_meters")), float(director.get("current_speed"))])
 		"controls":
-			_show_info_panel("RUNNER CONTROLS", "SWIPE LEFT / RIGHT  —  Change lane\\nSWIPE UP  —  Jump\\nSWIPE DOWN  —  Slide\\nTap pause during a run to pause or resume.")
+			_show_info_panel("RUNNER CONTROLS", "SWIPE LEFT / RIGHT  —  Change lane\nSWIPE UP  —  Jump\nSWIPE DOWN  —  Slide\nTap pause during a run to pause or resume.")
 		"settings":
-			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
+			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
 
 func _on_bottom_navigation(key: String) -> void:
 	match key:
