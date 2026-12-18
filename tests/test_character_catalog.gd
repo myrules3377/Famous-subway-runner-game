@@ -11,10 +11,17 @@ func _run() -> void:
 	await process_frame
 	if catalog.call("get_character_count") != 50:
 		failures.append("Catalog must expose exactly 50 characters.")
+	var unique_names: Dictionary = {}
 	for index in 50:
 		var label: String = catalog.call("get_character_name", index)
 		if label.is_empty():
 			failures.append("Character %d has no display name." % index)
+		elif unique_names.has(label):
+			failures.append("Character names must be unique: %s" % label)
+		else:
+			unique_names[label] = true
+	if unique_names.size() != 50:
+		failures.append("All 50 characters must have distinct names.")
 	if bool(catalog.call("select_character", 49)) and int(catalog.get("selected_id")) != 49:
 		failures.append("Last character could not be selected.")
 	if bool(catalog.call("select_character", 50)):
