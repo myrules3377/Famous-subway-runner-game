@@ -119,11 +119,11 @@ func _ready() -> void:
 func select_character(character_id: int) -> bool:
 	if character_id < 0 or character_id >= CHARACTER_COUNT:
 		return false
-	selected_id = character_id
 	var profile: Dictionary = SaveService.load_profile()
-	profile[PROFILE_KEY] = selected_id
+	profile[PROFILE_KEY] = character_id
 	if not SaveService.save_profile(profile):
 		return false
+	selected_id = character_id
 	character_selected.emit(selected_id)
 	return true
 
