@@ -332,6 +332,14 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 		card_label.add_theme_font_size_override("font_size", 15)
 		card_label.add_theme_color_override("font_color", Color("#e8f2ff"))
 		card.add_child(card_label)
+	if title_text == "NEXUS SEASONS":
+		_add_page_action(cards, "SEASON 01  •  DUBAI", "SEASON 01  /  DUBAI", "SKY RUN WEEK\nBurj Khalifa skyline • Golden-hour metro district\n\nMISSION PREVIEW\nCollect skyline tokens, clear rooftop routes and explore the Dubai station.\n\nUNLOCK PROGRESS\nSeason rewards and progress are visual demo data in this UI phase.")
+		_add_page_action(cards, "SEASON 02  •  PAKISTAN", "SEASON 02  /  PAKISTAN", "LANTERN NIGHT FESTIVAL\nBadshahi Mosque • Walled City heritage route\n\nMISSION PREVIEW\nExplore the illuminated old city, discover heritage landmarks and collect festival tokens.\n\nUNLOCK PROGRESS\nSeason rewards and progress are visual demo data in this UI phase.")
+		_add_page_action(cards, "MISSIONS  •  VIEW CHALLENGES", "NIGHT CIRCUIT  /  MISSIONS", "DAILY RUN CHALLENGE\nComplete a clean run and explore all three lanes.\n\nCOLLECTOR CHALLENGE\nGather coins along the route. Progress is a visual demo in this UI phase.\n\nSEASON OBJECTIVES\nDubai Skyline • Pakistan Heritage • Nexus Night Run")
+	if title_text == "NEXUS CREW":
+		_add_page_action(cards, "CREW COLLECTION", "CREW COLLECTION", "RUNNER LINEUP\nYour selected runner leads the crew.\n\nTEAM ROLES\nRacer • Scout • Mechanic • Champion\n\nCollection cards are visual placeholders until the progression phase.")
+	if title_text == "RUNNER PROFILE":
+		_add_page_action(cards, "ACHIEVEMENTS  •  PREVIEW", "ACHIEVEMENTS", "FIRST RUN\nComplete your first run.\n\nDISTANCE MASTER\nExplore longer routes.\n\nCOLLECTOR\nDiscover coins and seasonal tokens.\n\nAchievement states are demo-only in the UI foundation.")
 	var close_button := Button.new()
 	close_button.text = "←  BACK"
 	close_button.custom_minimum_size = Vector2(0, 50)
@@ -355,6 +363,27 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	_event_button.visible = false
 	_set_graphics_controls_visible(false)
 	_set_navigation_visible(false)
+
+
+func _add_page_action(parent: VBoxContainer, label_text: String, target_title: String, target_body: String) -> void:
+	var action_button := Button.new()
+	action_button.text = label_text
+	action_button.custom_minimum_size = Vector2(0, 48)
+	action_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_button.add_theme_font_size_override("font_size", 14)
+	var action_style := StyleBoxFlat.new()
+	action_style.bg_color = Color(0.035, 0.12, 0.17, 1.0)
+	action_style.border_color = Color("#00d9f5")
+	action_style.set_border_width_all(1)
+	action_style.set_corner_radius_all(13)
+	action_button.add_theme_stylebox_override("normal", action_style)
+	var action_hover := action_style.duplicate() as StyleBoxFlat
+	action_hover.bg_color = Color(0.09, 0.19, 0.22, 1.0)
+	action_hover.border_color = Color("#ffd166")
+	action_button.add_theme_stylebox_override("hover", action_hover)
+	action_button.add_theme_color_override("font_color", Color("#eaf8ff"))
+	action_button.pressed.connect(_show_info_panel.bind(target_title, target_body))
+	parent.add_child(action_button)
 
 func _build_character_panel(root: Control) -> void:
 	_character_panel = PanelContainer.new()
