@@ -16,6 +16,12 @@ func _run_tests() -> void:
 	await physics_frame
 	var world: Node = game.get_node_or_null("WorldBuilder")
 	var runner: Node3D = game.get_node_or_null("Runner") as Node3D
+	if runner != null:
+		var character_visual := runner.get_node_or_null("ProceduralCharacter")
+		if character_visual == null:
+			failures.append("Selected procedural 3D character is missing from the runner")
+		elif character_visual.get_child_count() < 18:
+			failures.append("Runner character is missing the expected detailed outfit and face parts")
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
 		failures.append("Main menu must expose Low, Balanced and High graphics controls")
