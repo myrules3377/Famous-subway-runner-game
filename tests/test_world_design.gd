@@ -16,6 +16,9 @@ func _run_tests() -> void:
 	await physics_frame
 	var world: Node = game.get_node_or_null("WorldBuilder")
 	var runner: Node3D = game.get_node_or_null("Runner") as Node3D
+	var graphics_buttons := game.get("_graphics_buttons") as Array
+	if graphics_buttons.size() != 3:
+		failures.append("Main menu must expose Low, Balanced and High graphics controls")
 	if world == null:
 		failures.append("WorldBuilder is missing from the main scene")
 	else:
@@ -39,7 +42,13 @@ func _run_tests() -> void:
 		world.call("apply_graphics_quality", 2)
 		if int(world.call("get_graphics_quality")) != 2:
 			failures.append("High graphics quality was not applied")
-		world.call("apply_graphics_quality", 1)
+		game.call("_set_graphics_quality", 0)
+		if int(world.call("get_graphics_quality")) != 0:
+			failures.append("Main-menu Low graphics control did not apply")
+		game.call("_set_graphics_quality", 2)
+		if int(world.call("get_graphics_quality")) != 2:
+			failures.append("Main-menu High graphics control did not apply")
+		game.call("_set_graphics_quality", 1)
 		if int(world.call("get_graphics_quality")) != 1:
 			failures.append("Balanced graphics quality was not restored")
 		if runner != null:
