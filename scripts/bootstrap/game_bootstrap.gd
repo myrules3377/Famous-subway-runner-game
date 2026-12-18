@@ -576,7 +576,6 @@ func _show_character_panel() -> void:
 	_start_button.visible = false
 	_season_button.visible = false
 	_event_button.visible = false
-	_set_graphics_controls_visible(false)
 	_set_navigation_visible(false)
 	_refresh_character_status()
 
