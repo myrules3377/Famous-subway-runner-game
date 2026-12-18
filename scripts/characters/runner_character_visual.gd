@@ -50,6 +50,12 @@ func _build() -> void:
 	var skin_mat := _material(skin_color)
 	var hair_mat := _material(hair_color)
 	var shoe_mat := _material(Color("#171b2b"))
+	body_mat.metallic = 0.16
+	body_mat.roughness = 0.34
+	trim_mat.metallic = 0.62
+	trim_mat.roughness = 0.23
+	hair_mat.roughness = 0.3
+	shoe_mat.roughness = 0.28
 	var torso := CapsuleMesh.new()
 	torso.radius = 0.34
 	torso.height = 0.9
@@ -82,6 +88,7 @@ func _build() -> void:
 	_add_outfit_details(body_mat, trim_mat, shoe_mat)
 	_add_identity_detail(trim_mat, hair_mat)
 	_add_premium_details(trim_mat, hair_mat, skin_mat, shoe_mat)
+	_add_signature_style(body_mat, trim_mat, hair_mat, shoe_mat)
 
 
 func _add_face_details(skin_material: Material, hair_material: Material, accent_material: Material) -> void:
@@ -280,3 +287,83 @@ func _add_premium_details(accent: Material, hair_material: Material, skin_materi
 	emblem_material.emission_enabled = true
 	emblem_material.emission = Color("#00a9d6")
 	_part(self, emblem, Vector3(0, 1.28, 0.29), Vector3(1.0, 0.8, 0.35), emblem_material)
+
+func _add_signature_style(body_material: Material, accent_material: Material, hair_material: Material, shoe_material: Material) -> void:
+	# Ten original silhouette families rotate across the 50 identities.
+	var gold := _material(Color("#f7c85a"))
+	gold.metallic = 0.82
+	gold.roughness = 0.18
+	var dark := _material(Color("#111827"))
+	var white := _material(Color("#f4f7fb"))
+	match _character_id % 10:
+		0:
+			var collar := TorusMesh.new()
+			collar.inner_radius = 0.22
+			collar.outer_radius = 0.29
+			_part(self, collar, Vector3(0, 1.49, 0), Vector3(1.0, 0.75, 0.8), gold)
+			var fin := BoxMesh.new()
+			fin.size = Vector3(0.13, 0.34, 0.25)
+			_part(self, fin, Vector3(-0.38, 1.53, -0.02), Vector3.ONE, accent_material)
+			_part(self, fin, Vector3(0.38, 1.53, -0.02), Vector3.ONE, accent_material)
+		1:
+			var hood := SphereMesh.new()
+			hood.radius = 0.34
+			hood.height = 0.62
+			_part(self, hood, Vector3(0, 1.79, -0.13), Vector3(1.0, 1.0, 0.7), dark)
+		2:
+			var strap := BoxMesh.new()
+			strap.size = Vector3(0.09, 0.72, 0.07)
+			strap.rotation_degrees.z = -18.0
+			_part(self, strap, Vector3(-0.18, 1.18, 0.29), Vector3.ONE, gold)
+		3:
+			var vest := BoxMesh.new()
+			vest.size = Vector3(0.54, 0.48, 0.1)
+			_part(self, vest, Vector3(0, 1.12, 0.25), Vector3.ONE, dark)
+			var plate := BoxMesh.new()
+			plate.size = Vector3(0.28, 0.16, 0.035)
+			_part(self, plate, Vector3(0, 1.22, 0.315), Vector3.ONE, accent_material)
+		4:
+			var crest := CapsuleMesh.new()
+			crest.radius = 0.12
+			crest.height = 0.48
+			_part(self, crest, Vector3(0.08, 2.08, -0.03), Vector3(1.0, 1.0, 0.8), hair_material)
+		5:
+			var shoulder_mark := SphereMesh.new()
+			shoulder_mark.radius = 0.105
+			shoulder_mark.height = 0.12
+			_part(self, shoulder_mark, Vector3(-0.34, 1.43, 0.23), Vector3.ONE, gold)
+			_part(self, shoulder_mark, Vector3(0.34, 1.43, 0.23), Vector3.ONE, gold)
+		6:
+			var mask := BoxMesh.new()
+			mask.size = Vector3(0.38, 0.16, 0.08)
+			_part(self, mask, Vector3(0, 1.68, 0.27), Vector3.ONE, accent_material)
+			var antenna := CylinderMesh.new()
+			antenna.top_radius = 0.025
+			antenna.bottom_radius = 0.045
+			antenna.height = 0.32
+			_part(self, antenna, Vector3(0.23, 2.12, 0), Vector3.ONE, gold)
+		7:
+			var sash := BoxMesh.new()
+			sash.size = Vector3(0.16, 0.62, 0.08)
+			sash.rotation_degrees.z = 20.0
+			_part(self, sash, Vector3(0.19, 1.16, 0.29), Vector3.ONE, white)
+			var pouch := BoxMesh.new()
+			pouch.size = Vector3(0.2, 0.22, 0.16)
+			_part(self, pouch, Vector3(0.27, 0.83, 0.22), Vector3.ONE, dark)
+		8:
+			var spike := PrismMesh.new()
+			spike.size = Vector3(0.18, 0.25, 0.16)
+			_part(self, spike, Vector3(-0.15, 2.08, 0.02), Vector3.ONE, hair_material)
+			_part(self, spike, Vector3(0.15, 2.08, 0.02), Vector3.ONE, hair_material)
+		9:
+			var helmet := SphereMesh.new()
+			helmet.radius = 0.32
+			helmet.height = 0.48
+			_part(self, helmet, Vector3(0, 1.91, -0.015), Vector3(1.0, 0.85, 0.9), dark)
+			var brow := BoxMesh.new()
+			brow.size = Vector3(0.5, 0.055, 0.1)
+			_part(self, brow, Vector3(0, 1.9, 0.24), Vector3.ONE, gold)
+	var emblem := BoxMesh.new()
+	emblem.size = Vector3(0.12, 0.12, 0.035)
+	emblem.rotation_degrees.z = float(_character_id % 4) * 15.0
+	_part(self, emblem, Vector3(-0.22 if _character_id % 2 == 0 else 0.22, 1.35, 0.285), Vector3.ONE, gold)
