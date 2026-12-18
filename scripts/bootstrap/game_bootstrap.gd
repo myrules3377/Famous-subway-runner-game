@@ -18,6 +18,9 @@ var _pause_button: Button
 var _game_over_panel: PanelContainer
 var _distance_label: Label
 var _graphics_buttons: Array[Button] = []
+var _top_nav_buttons: Array[Button] = []
+var _bottom_nav_buttons: Array[Button] = []
+var _info_panel: PanelContainer
 var _camera_fov_target: float = 68.0
 
 func _ready() -> void:
@@ -99,6 +102,18 @@ func _build_hud() -> void:
 	_character_button = _make_button("✦  CHARACTER GARAGE • 50 RUNNERS", Vector2(0.10, 0.55), Vector2(0.90, 0.62), root)
 	_character_button.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
 	_character_button.pressed.connect(_show_character_panel)
+	for top_item in [
+		{"label": "PROFILE", "key": "profile"},
+		{"label": "EVENTS", "key": "events"},
+		{"label": "MISSIONS", "key": "missions"},
+		{"label": "SETTINGS", "key": "settings"}
+	]:
+		var top_index := _top_nav_buttons.size()
+		var top_left := 0.035 + float(top_index) * 0.235
+		var top_button := _make_button(top_item.label, Vector2(top_left, 0.145), Vector2(top_left + 0.215, 0.205), root)
+		top_button.add_theme_font_size_override("font_size", 12)
+		top_button.pressed.connect(_on_top_navigation.bind(String(top_item.key)))
+		_top_nav_buttons.append(top_button)
 	for quality_index in range(3):
 		var quality_names := ["LOW", "BALANCED", "HIGH"]
 		var left := 0.12 + float(quality_index) * 0.26
@@ -106,6 +121,18 @@ func _build_hud() -> void:
 		quality_button.add_theme_font_size_override("font_size", 14)
 		quality_button.pressed.connect(_set_graphics_quality.bind(quality_index))
 		_graphics_buttons.append(quality_button)
+	var bottom_items := [
+		{"label": "⌂  HOME", "key": "home"},
+		{"label": "▶  RUN", "key": "run"},
+		{"label": "✦  GARAGE", "key": "garage"},
+		{"label": "◆  SHOP", "key": "shop"}
+	]
+	for bottom_index in range(bottom_items.size()):
+		var bottom_left := 0.025 + float(bottom_index) * 0.242
+		var bottom_button := _make_button(bottom_items[bottom_index].label, Vector2(bottom_left, 0.91), Vector2(bottom_left + 0.225, 0.985), root)
+		bottom_button.add_theme_font_size_override("font_size", 12)
+		bottom_button.pressed.connect(_on_bottom_navigation.bind(String(bottom_items[bottom_index].key)))
+		_bottom_nav_buttons.append(bottom_button)
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
 	_pause_button.pressed.connect(toggle_pause)
 	_game_over_panel = PanelContainer.new()
@@ -154,6 +181,7 @@ func _build_hud() -> void:
 	game_over_content.add_child(restart_button)
 	restart_button.pressed.connect(start_run)
 	_game_over_panel.visible = false
+	_build_info_panel(root)
 	_build_character_panel(root)
 
 
@@ -179,6 +207,79 @@ func _update_graphics_buttons() -> void:
 		normal.content_margin_right = 8
 		button.add_theme_stylebox_override("normal", normal)
 		button.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0) if not selected else Color(1.0, 0.86, 0.38))
+
+func _build_info_panel(root: Control) -> void:
+	_info_panel = PanelContainer.new()
+	_info_panel.anchor_left = 0.09
+	_info_panel.anchor_top = 0.29
+	_info_panel.anchor_right = 0.91
+	_info_panel.anchor_bottom = 0.69
+	_info_panel.visible = false
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.018, 0.028, 0.055, 0.99)
+	panel_style.border_color = Color("#f5c451")
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(22)
+	panel_style.content_margin_left = 20
+	panel_style.content_margin_right = 20
+	panel_style.content_margin_top = 18
+	panel_style.content_margin_bottom = 18
+	_info_panel.add_theme_stylebox_override("panel", panel_style)
+	root.add_child(_info_panel)
+
+func _on_top_navigation(key: String) -> void:
+	match key:
+		"profile":
+			_show_info_panel("RUNNER PROFILE", "YOUR NEXUS PROFILE\\nSelected runner: %s\\nOffline profile is saved on this device." % CharacterCatalog.get_character_name(CharacterCatalog.selected_id))
+		"events":
+			_show_info_panel("NEXUS EVENTS", "EVENT HUB\\nSeasonal event screens are being prepared. Your offline runs remain available.")
+		"missions":
+			_show_info_panel("DAILY MISSIONS", "MISSION TRACKER\\nRun, jump and slide missions will be connected to the gameplay score system in the next content pass.")
+		"settings":
+			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
+
+func _on_bottom_navigation(key: String) -> void:
+	match key:
+		"home":
+			if GameStateMachine.current_state != GameStateMachine.State.MENU:
+				GameStateMachine.transition_to(GameStateMachine.State.MENU)
+			_update_hud()
+		"run":
+			start_run()
+		"garage":
+			_show_character_panel()
+		"shop":
+			_show_info_panel("NEXUS SHOP", "CHARACTER VAULT\\nBrowse all 50 included 3D runners in the Garage. Character selection is available offline.")
+
+func _show_info_panel(title_text: String, body_text: String) -> void:
+	if not is_instance_valid(_info_panel):
+		return
+	for child in _info_panel.get_children():
+		child.queue_free()
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	_info_panel.add_child(content)
+	var title_label := Label.new()
+	title_label.text = title_text
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title_label.add_theme_font_size_override("font_size", 23)
+	title_label.add_theme_color_override("font_color", Color("#ffd166"))
+	content.add_child(title_label)
+	var body_label := Label.new()
+	body_label.text = body_text
+	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_label.add_theme_font_size_override("font_size", 16)
+	body_label.add_theme_color_override("font_color", Color("#e4edf8"))
+	content.add_child(body_label)
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.custom_minimum_size = Vector2(0, 46)
+	close_button.pressed.connect(func() -> void: _info_panel.visible = false)
+	content.add_child(close_button)
+	_info_panel.visible = true
 
 func _build_character_panel(root: Control) -> void:
 	_character_panel = PanelContainer.new()
@@ -509,6 +610,7 @@ func _update_hud() -> void:
 			_game_over_panel.visible = false
 			_pause_button.visible = false
 			_set_graphics_controls_visible(true)
+			_set_navigation_visible(true)
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
 			_start_button.visible = false
@@ -516,6 +618,7 @@ func _update_hud() -> void:
 			_game_over_panel.visible = false
 			_pause_button.visible = true
 			_set_graphics_controls_visible(false)
+			_set_navigation_visible(false)
 		GameStateMachine.State.PAUSED:
 			_status_label.text = "PAUSED  •  Tap RESUME or press Escape"
 			_start_button.text = "RESUME"
@@ -524,6 +627,7 @@ func _update_hud() -> void:
 			_game_over_panel.visible = false
 			_pause_button.visible = true
 			_set_graphics_controls_visible(false)
+			_set_navigation_visible(false)
 		GameStateMachine.State.GAME_OVER:
 			_status_label.text = "Obstacle hit! Ready for another run?"
 			_start_button.visible = false
@@ -531,6 +635,17 @@ func _update_hud() -> void:
 			_game_over_panel.visible = true
 			_pause_button.visible = false
 			_set_graphics_controls_visible(false)
+			_set_navigation_visible(false)
+
+func _set_navigation_visible(should_show: bool) -> void:
+	for button in _top_nav_buttons:
+		if is_instance_valid(button):
+			button.visible = should_show
+	for button in _bottom_nav_buttons:
+		if is_instance_valid(button):
+			button.visible = should_show
+	if is_instance_valid(_info_panel) and not should_show:
+		_info_panel.visible = false
 
 func _set_graphics_controls_visible(should_show: bool) -> void:
 	for button in _graphics_buttons:
