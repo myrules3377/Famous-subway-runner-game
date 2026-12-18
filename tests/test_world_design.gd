@@ -53,6 +53,36 @@ func _run_tests() -> void:
 			if portrait_world == null or _find_skeleton(portrait_world) == null:
 				failures.append("Runner portrait does not contain its imported rigged 3D character")
 				break
+	var top_nav_buttons := game.get("_top_nav_buttons") as Array
+	var bottom_nav_buttons := game.get("_bottom_nav_buttons") as Array
+	if top_nav_buttons.size() != 4:
+		failures.append("Home HUD must expose four working top navigation controls")
+	else:
+		for button in top_nav_buttons:
+			if not button.visible:
+				failures.append("Top navigation controls must be visible on the home screen")
+				break
+	if bottom_nav_buttons.size() != 4:
+		failures.append("Home HUD must expose four working bottom navigation controls")
+	else:
+		for button in bottom_nav_buttons:
+			if not button.visible:
+				failures.append("Bottom navigation controls must be visible on the home screen")
+				break
+	var info_panel := game.get("_info_panel") as Control
+	if info_panel == null:
+		failures.append("Top navigation destination panel is missing")
+	else:
+		game.call("_on_top_navigation", "profile")
+		if not info_panel.visible:
+			failures.append("Profile top navigation did not open its information panel")
+		game.call("_on_top_navigation", "records")
+		if not info_panel.visible:
+			failures.append("Records top navigation did not open its information panel")
+		game.call("_on_top_navigation", "controls")
+		if not info_panel.visible:
+			failures.append("Controls top navigation did not open its information panel")
+		info_panel.visible = false
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
 		failures.append("Main menu must expose Low, Balanced and High graphics controls")
