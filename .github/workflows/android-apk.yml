@@ -68,6 +68,7 @@ jobs:
           KEYSTORE="$HOME/.android/subway-release.keystore"
           KEY_PASSWORD="$(openssl rand -hex 32)"
           echo "::add-mask::$KEY_PASSWORD"
+          export SUBWAY_KEY_PASSWORD="$KEY_PASSWORD"
           keytool -genkeypair -v \
             -keystore "$KEYSTORE" \
             -storepass "$KEY_PASSWORD" \
