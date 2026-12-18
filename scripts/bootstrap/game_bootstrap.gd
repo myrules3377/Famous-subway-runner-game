@@ -166,7 +166,18 @@ func _update_graphics_buttons() -> void:
 	var selected_quality := int(SettingsService.get_setting("graphics", "quality", 1))
 	var names := ["LOW", "BALANCED", "HIGH"]
 	for index in range(_graphics_buttons.size()):
-		_graphics_buttons[index].text = ("✓ " if index == selected_quality else "") + names[index]
+		var button := _graphics_buttons[index]
+		var selected := index == selected_quality
+		button.text = ("✓  " if selected else "") + names[index]
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.08, 0.15, 0.23, 0.96) if not selected else Color(0.34, 0.25, 0.08, 0.98)
+		normal.border_color = Color(0.0, 0.72, 0.84, 0.72) if not selected else Color(1.0, 0.78, 0.25, 1.0)
+		normal.set_border_width_all(1 if not selected else 2)
+		normal.set_corner_radius_all(12)
+		normal.content_margin_left = 8
+		normal.content_margin_right = 8
+		button.add_theme_stylebox_override("normal", normal)
+		button.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0) if not selected else Color(1.0, 0.86, 0.38))
 
 func _build_character_panel(root: Control) -> void:
 	_character_panel = PanelContainer.new()
@@ -246,7 +257,25 @@ func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, 
 	button.anchor_top = top_left.y
 	button.anchor_right = bottom_right.x
 	button.anchor_bottom = bottom_right.y
-	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_font_size_override("font_size", 19)
+	button.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.86, 0.38))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.025, 0.07, 0.12, 0.94)
+	normal.border_color = Color(0.0, 0.78, 0.9, 0.8)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(15)
+	normal.content_margin_left = 12
+	normal.content_margin_right = 12
+	button.add_theme_stylebox_override("normal", normal)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.02, 0.16, 0.22, 0.98)
+	hover.border_color = Color(0.0, 0.9, 1.0, 1.0)
+	button.add_theme_stylebox_override("hover", hover)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.28, 0.2, 0.06, 0.98)
+	pressed.border_color = Color(1.0, 0.78, 0.25, 1.0)
+	button.add_theme_stylebox_override("pressed", pressed)
 	parent.add_child(button)
 	return button
 
