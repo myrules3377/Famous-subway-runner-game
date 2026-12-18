@@ -125,6 +125,14 @@ func _spawn_obstacle(lane_index: int, kind: String, world_z: float) -> void:
 		box_mesh.size = obstacle_size
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.mesh = box_mesh
+		var hazard_material := StandardMaterial3D.new()
+		hazard_material.albedo_color = Color("#ff7043") if kind == "barrier" else Color("#00bcd4")
+		hazard_material.metallic = 0.42
+		hazard_material.roughness = 0.3
+		hazard_material.emission_enabled = true
+		hazard_material.emission = Color("#ff3d00") if kind == "barrier" else Color("#00e5ff")
+		hazard_material.emission_energy_multiplier = 0.45
+		mesh_instance.material_override = hazard_material
 		obstacle.add_child(mesh_instance)
 	obstacle.add_child(collision)
 	add_child(obstacle)
