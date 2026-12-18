@@ -13,6 +13,10 @@
 - `SaveService`: versioned local JSON profile with temporary write and backup recovery.
 - `SettingsService`: persisted audio, gameplay and graphics preferences.
 
+## Phase 4 world rendering
+- WorldBuilder owns three recyclable procedural environment segments, weather particles, PBR-style material palette, local lights and quality scaling.
+- Repeated scenery is rendered with MultiMesh; the main scene retains GL Compatibility for Android reach.
+
 ## Scene map
 - `scenes/boot.tscn`: minimal 3D boot scene, track, placeholder runner, camera, light and title HUD.
 - `scripts/`: runtime systems separated by responsibility.
