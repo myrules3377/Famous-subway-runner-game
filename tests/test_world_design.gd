@@ -1,0 +1,73 @@
+extends SceneTree
+## Phase 4 procedural world, weather, quality and recycling regression tests.
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+func _run_tests() -> void:
+	var failures: Array[String] = []
+	var packed := load("res://scenes/boot.tscn") as PackedScene
+	if packed == null:
+		_finish(["Main scene could not be loaded"])
+		return
+	var game := packed.instantiate()
+	root.add_child(game)
+	await process_frame
+	await physics_frame
+	var world: Node = game.get_node_or_null("WorldBuilder")
+	var runner: Node3D = game.get_node_or_null("Runner") as Node3D
+	if world == null:
+		failures.append("WorldBuilder is missing from the main scene")
+	else:
+		if int(world.call("get_segment_count")) != 3:
+			failures.append("WorldBuilder must maintain exactly three reusable segments")
+		if int(world.call("get_instanced_mesh_count")) < 12:
+			failures.append("World does not use enough GPU-instanced scenery groups")
+		if not bool(world.call("set_weather_mode", &"rain")):
+			failures.append("Rain weather mode could not be enabled")
+		if not bool(world.call("set_weather_mode", &"snow")):
+			failures.append("Snow weather mode could not be enabled")
+		if StringName(world.call("get_weather_mode")) != &"snow":
+			failures.append("Snow mode was not persisted in the weather controller")
+		if not bool(world.call("set_weather_mode", &"dust")):
+			failures.append("Dust weather mode could not be enabled")
+		if bool(world.call("set_weather_mode", &"volcanic")):
+			failures.append("Unsupported weather mode was accepted")
+		world.call("apply_graphics_quality", 0)
+		if int(world.call("get_graphics_quality")) != 0:
+			failures.append("Low graphics quality was not applied")
+		world.call("apply_graphics_quality", 2)
+		if int(world.call("get_graphics_quality")) != 2:
+			failures.append("High graphics quality was not applied")
+		world.call("apply_graphics_quality", 1)
+		if int(world.call("get_graphics_quality")) != 1:
+			failures.append("Balanced graphics quality was not restored")
+		if runner != null:
+			runner.position.z = -130.0
+			world.call("_process", 0.016)
+			if int(world.call("get_recycle_count")) < 1:
+				failures.append("World segment did not recycle after the runner passed it")
+			if int(world.call("get_segment_count")) != 3:
+				failures.append("World segment recycling changed the segment pool size")
+			var segment_nodes := world.get("_segments") as Array
+			if segment_nodes.size() == 3:
+				for segment in segment_nodes:
+					if segment.get_child_count() < 12:
+						failures.append("A recycled world segment lost its environment geometry")
+						break
+		else:
+			failures.append("Runner reference is missing from main scene")
+	game.queue_free()
+	await process_frame
+	if failures.is_empty():
+		print("PASS: Phase 4 world segments, GPU instancing, weather, quality tiers and recycling.")
+		quit(0)
+	else:
+		for failure in failures:
+			push_error("FAIL: " + failure)
+		quit(1)
+
+func _finish(failures: Array[String]) -> void:
+	for failure in failures:
+		push_error("FAIL: " + failure)
+	quit(1)
