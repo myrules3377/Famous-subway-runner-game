@@ -340,6 +340,14 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 		_add_page_action(cards, "CREW COLLECTION", "CREW COLLECTION", "RUNNER LINEUP\nYour selected runner leads the crew.\n\nTEAM ROLES\nRacer • Scout • Mechanic • Champion\n\nCollection cards are visual placeholders until the progression phase.")
 	if title_text == "RUNNER PROFILE":
 		_add_page_action(cards, "ACHIEVEMENTS  •  PREVIEW", "ACHIEVEMENTS", "FIRST RUN\nComplete your first run.\n\nDISTANCE MASTER\nExplore longer routes.\n\nCOLLECTOR\nDiscover coins and seasonal tokens.\n\nAchievement states are demo-only in the UI foundation.")
+	if title_text == "GAME SETTINGS":
+		_add_page_action(cards, "AUDIO SETTINGS", "AUDIO SETTINGS", "MUSIC VOLUME\nMusic level preview • 80%\n\nSOUND EFFECTS\nEffects level preview • 90%\n\nAudio controls are visual placeholders in this UI phase.")
+		_add_page_action(cards, "DISPLAY & GRAPHICS", "DISPLAY & GRAPHICS", "QUALITY PRESETS\nLow • Balanced • High\n\nVISUAL OPTIONS\nGlow • Weather • Camera effects\n\nThe existing quality selector is available on the home screen.")
+		_add_page_action(cards, "CONTROL GUIDE", "RUNNER CONTROLS", "SWIPE LEFT / RIGHT\nChange lanes.\n\nSWIPE UP\nJump over low barriers.\n\nSWIPE DOWN\nSlide under overhead gates.")
+	if title_text == "NIGHT CIRCUIT  /  MISSIONS":
+		_add_page_action(cards, "REWARDS  •  PREVIEW", "REWARDS", "RUN REWARD\nCoins and season tokens preview.\n\nMILESTONE REWARD\nUnlock badges and runner cosmetics.\n\nAll reward values are demo content until the progression phase.")
+	if title_text == "SEASON 01  /  DUBAI" or title_text == "SEASON 02  /  PAKISTAN":
+		_add_page_action(cards, "SEASON MISSIONS", "NIGHT CIRCUIT  /  MISSIONS", "DAILY RUN CHALLENGE\nComplete a clean run and explore all three lanes.\n\nCOLLECTOR CHALLENGE\nGather coins along the route.\n\nSeason objectives are visual demo content.")
 	var close_button := Button.new()
 	close_button.text = "←  BACK"
 	close_button.custom_minimum_size = Vector2(0, 50)
@@ -697,9 +705,11 @@ func start_run() -> void:
 func toggle_pause() -> void:
 	if GameStateMachine.current_state == GameStateMachine.State.RUNNING:
 		GameStateMachine.transition_to(GameStateMachine.State.PAUSED)
+		_update_hud()
+		_show_info_panel("RUN PAUSED", "TAKE A BREATHER\nYour run is safely paused.\n\nCONTINUE RUN\nClose this panel, then tap RESUME.\n\nRUN CONTROLS\nSwipe left/right to change lanes, up to jump and down to slide.")
 	elif GameStateMachine.current_state == GameStateMachine.State.PAUSED:
 		GameStateMachine.transition_to(GameStateMachine.State.RUNNING)
-	_update_hud()
+		_update_hud()
 
 func _on_obstacle_hit(_kind: StringName) -> void:
 	if GameStateMachine.is_running():
