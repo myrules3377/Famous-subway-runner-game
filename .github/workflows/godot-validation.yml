@@ -44,6 +44,9 @@ jobs:
       - name: Run Phase 3.5 offline character catalog tests
         run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/test_character_catalog.gd
 
+      - name: Run Phase 4 high-end world design tests
+        run: Godot_v4.3-stable_linux.x86_64 --headless --path . --script res://tests/test_world_design.gd
+
       - name: Install virtual display for 3D scene validation
         run: |
           sudo apt-get update
