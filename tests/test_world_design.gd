@@ -62,12 +62,17 @@ func _run_tests() -> void:
 			if not button.visible:
 				failures.append("Top navigation controls must be visible on the home screen")
 				break
-	if bottom_nav_buttons.size() != 4:
-		failures.append("Home HUD must expose four working bottom navigation controls")
+	if bottom_nav_buttons.size() != 5:
+		failures.append("Home HUD must expose five Canva-matched bottom navigation controls")
 	else:
-		for button in bottom_nav_buttons:
+		var expected_tabs := ["⌂\nRUN", "▤\nSEASONS", "✦\nGARAGE", "♧\nCREW", "◉\nPROFILE"]
+		for index in range(bottom_nav_buttons.size()):
+			var button := bottom_nav_buttons[index] as Button
 			if not button.visible:
 				failures.append("Bottom navigation controls must be visible on the home screen")
+				break
+			if button.text != expected_tabs[index]:
+				failures.append("Bottom navigation label/order does not match the Canva reference")
 				break
 	var info_panel := game.get("_info_panel") as Control
 	if info_panel == null:
