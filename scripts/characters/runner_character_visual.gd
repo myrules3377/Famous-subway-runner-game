@@ -56,7 +56,7 @@ func _build() -> void:
 	_part(self, torso, Vector3(0, 1.05, 0), Vector3(1, 1, 0.72), body_mat)
 	var chest := BoxMesh.new()
 	chest.size = Vector3(0.5, 0.12, 0.04)
-	_part(self, chest, Vector3(0, 1.22, -0.245), Vector3.ONE, trim_mat)
+	_part(self, chest, Vector3(0, 1.22, 0.245), Vector3.ONE, trim_mat)
 	var head := SphereMesh.new()
 	head.radius = 0.27
 	head.height = 0.54
@@ -77,15 +77,70 @@ func _build() -> void:
 	_part(self, right_shoe, Vector3(0.18, 0.12, -0.08), Vector3.ONE, shoe_mat)
 	var bag := BoxMesh.new()
 	bag.size = Vector3(0.42, 0.5, 0.2)
-	_part(self, bag, Vector3(0, 1.08, 0.29), Vector3.ONE, trim_mat)
+	_part(self, bag, Vector3(0, 1.08, -0.34), Vector3.ONE, trim_mat)
+	_add_face_details(skin_mat, hair_mat, trim_mat)
+	_add_outfit_details(body_mat, trim_mat, shoe_mat)
 	_add_identity_detail(trim_mat, hair_mat)
+
+
+func _add_face_details(skin_material: Material, hair_material: Material, accent_material: Material) -> void:
+	# Face details sit on the camera-facing (+Z) side of the head.
+	var eye_mesh := SphereMesh.new()
+	eye_mesh.radius = 0.038
+	eye_mesh.height = 0.07
+	var eye_material := _material(Color("#172235"))
+	_part(self, eye_mesh, Vector3(-0.095, 1.82, 0.236), Vector3(1.0, 1.0, 0.55), eye_material)
+	_part(self, eye_mesh, Vector3(0.095, 1.82, 0.236), Vector3(1.0, 1.0, 0.55), eye_material)
+	var brow := BoxMesh.new()
+	brow.size = Vector3(0.095, 0.025, 0.025)
+	_part(self, brow, Vector3(-0.095, 1.89, 0.24), Vector3.ONE, hair_material)
+	_part(self, brow, Vector3(0.095, 1.89, 0.24), Vector3.ONE, hair_material)
+	var nose := SphereMesh.new()
+	nose.radius = 0.035
+	nose.height = 0.07
+	_part(self, nose, Vector3(0.0, 1.75, 0.255), Vector3(0.8, 1.0, 0.7), skin_material)
+	var collar := BoxMesh.new()
+	collar.size = Vector3(0.34, 0.11, 0.08)
+	_part(self, collar, Vector3(0.0, 1.48, 0.19), Vector3.ONE, accent_material)
+
+func _add_outfit_details(body_material: Material, accent_material: Material, shoe_material: Material) -> void:
+	# Jacket shoulder panels and sleeve cuffs create a readable runner silhouette.
+	var shoulder := SphereMesh.new()
+	shoulder.radius = 0.19
+	shoulder.height = 0.24
+	_part(self, shoulder, Vector3(-0.34, 1.42, 0.0), Vector3(1.0, 0.85, 0.9), body_material)
+	_part(self, shoulder, Vector3(0.34, 1.42, 0.0), Vector3(1.0, 0.85, 0.9), body_material)
+	var cuff := CylinderMesh.new()
+	cuff.top_radius = 0.125
+	cuff.bottom_radius = 0.125
+	cuff.height = 0.12
+	_part(self, cuff, Vector3(-0.43, 0.92, 0.0), Vector3.ONE, accent_material)
+	_part(self, cuff, Vector3(0.43, 0.92, 0.0), Vector3.ONE, accent_material)
+	var belt := BoxMesh.new()
+	belt.size = Vector3(0.48, 0.09, 0.38)
+	_part(self, belt, Vector3(0.0, 0.78, 0.0), Vector3.ONE, accent_material)
+	var sole := BoxMesh.new()
+	sole.size = Vector3(0.27, 0.055, 0.41)
+	_part(self, sole, Vector3(-0.18, 0.045, -0.075), Vector3.ONE, accent_material)
+	_part(self, sole, Vector3(0.18, 0.045, -0.075), Vector3.ONE, accent_material)
+	var shoe_top := BoxMesh.new()
+	shoe_top.size = Vector3(0.2, 0.1, 0.22)
+	_part(self, shoe_top, Vector3(-0.18, 0.16, 0.015), Vector3.ONE, shoe_material)
+	_part(self, shoe_top, Vector3(0.18, 0.16, 0.015), Vector3.ONE, shoe_material)
+	var zipper := BoxMesh.new()
+	zipper.size = Vector3(0.025, 0.34, 0.025)
+	_part(self, zipper, Vector3(0.0, 1.17, 0.265), Vector3.ONE, accent_material)
 
 func _add_identity_detail(accent: Material, hair_material: Material) -> void:
 	match _character_id % 5:
 		0:
-			var cap := BoxMesh.new()
-			cap.size = Vector3(0.58, 0.09, 0.42)
-			_part(self, cap, Vector3(0, 2.02, -0.03), Vector3.ONE, accent)
+			var cap := SphereMesh.new()
+			cap.radius = 0.31
+			cap.height = 0.28
+			_part(self, cap, Vector3(0, 2.01, 0.0), Vector3(1.0, 0.58, 1.0), accent)
+			var brim := BoxMesh.new()
+			brim.size = Vector3(0.42, 0.045, 0.22)
+			_part(self, brim, Vector3(0, 1.98, 0.19), Vector3.ONE, accent)
 		1:
 			var band := BoxMesh.new()
 			band.size = Vector3(0.56, 0.08, 0.08)
@@ -130,5 +185,5 @@ func _part(parent: Node3D, mesh_resource: Mesh, position_value: Vector3, scale_v
 func _material(color_value: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color_value
-	material.roughness = 0.72
+	material.roughness = 0.48
 	return material
