@@ -238,13 +238,10 @@ func _build_character_panel(root: Control) -> void:
 	preview_fill.light_energy = 0.7
 	preview_fill.omni_range = 7.0
 	preview_world.add_child(preview_fill)
-	var character_script := load("res://scripts/characters/runner_character_visual.gd") as Script
-	if character_script != null:
-		_character_preview_visual = Node3D.new()
-		_character_preview_visual.set_script(character_script)
-		preview_world.add_child(_character_preview_visual)
-		_character_preview_visual.call("setup", CharacterCatalog.selected_id)
-		_character_preview_visual.position.y = 0.0
+	_character_preview_visual = Node3D.new()
+	_character_preview_visual.name = "VIPCharacterPreview"
+	preview_world.add_child(_character_preview_visual)
+	_load_character_preview(CharacterCatalog.selected_id)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(scroll)
@@ -357,14 +354,9 @@ func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
 	fill_light.light_energy = 0.45
 	fill_light.omni_range = 5.0
 	portrait_world.add_child(fill_light)
-	var visual_script := load("res://scripts/characters/runner_character_visual.gd") as Script
-	if visual_script != null:
-		var visual := Node3D.new()
-		visual.set_script(visual_script)
+	var visual := _create_character_model(character_id, false)
+	if visual != null:
 		portrait_world.add_child(visual)
-		visual.call("setup", character_id)
-		visual.position.y = 0.0
-		visual.set_process(false)
 	return container
 func _show_character_panel() -> void:
 	_character_panel.visible = true
@@ -379,10 +371,48 @@ func _on_character_selected(character_id: int) -> void:
 	if _character_status != null:
 		_character_status.text = "Selected: %s • Saved on this device" % CharacterCatalog.get_character_name(character_id)
 
+func _load_character_preview(character_id: int) -> void:
+	if not is_instance_valid(_character_preview_visual):
+		return
+	for child in _character_preview_visual.get_children():
+		child.queue_free()
+	var model := _create_character_model(character_id, true)
+	if model != null:
+		_character_preview_visual.add_child(model)
+
+func _create_character_model(character_id: int, animate_idle: bool) -> Node3D:
+	var model_path := CharacterCatalog.get_character_model_path(character_id)
+	var model_scene := load(model_path) as PackedScene
+	if model_scene == null:
+		push_error("Missing character asset: " + model_path)
+		return null
+	var model := model_scene.instantiate() as Node3D
+	if model == null:
+		push_error("Character asset root must be Node3D: " + model_path)
+		return null
+	model.name = "RunnerModel_%02d" % character_id
+	var player := _find_character_animation_player(model)
+	if player != null:
+		if animate_idle:
+			for animation_name in player.get_animation_list():
+				if String(animation_name).to_lower().contains("parado"):
+					player.play(animation_name)
+					break
+		else:
+			player.stop()
+	return model
+
+func _find_character_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_character_animation_player(child)
+		if found != null:
+			return found
+	return null
 func _refresh_character_status() -> void:
 	if is_instance_valid(_character_preview_visual):
-		_character_preview_visual.call("setup", CharacterCatalog.selected_id)
-		_character_preview_visual.position.y = 0.0
+		_load_character_preview(CharacterCatalog.selected_id)
 	if _character_status != null:
 		_character_status.text = "Selected: %s • 50 original offline runners" % CharacterCatalog.get_character_name(CharacterCatalog.selected_id)
 	if _character_grid != null:
