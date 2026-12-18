@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   android-apk:
-    name: Export Android debug APK (Godot 4.3)
+    name: Export signed Android Release APK (Godot 4.3)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -61,7 +61,7 @@ jobs:
           cp "$RUNNER_TEMP/godot-templates/templates/"* "$TEMPLATE_DIR/"
           echo "4.3.stable" > "$TEMPLATE_DIR/version.txt"
 
-      - name: Configure Android SDK and debug signing
+      - name: Configure Android SDK and Release signing
         shell: bash
         run: |
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
@@ -70,30 +70,39 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          test -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" || { echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
+          test -n "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "${{ secrets.ANDROID_KEY_ALIAS }}" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
+          test -n "${{ secrets.ANDROID_KEY_PASSWORD }}" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$HOME/.android/subway-release.keystore"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/editor_keystore = "$HOME/.android/subway-release.keystore"
+          export/android/editor_keystore_user = "${{ secrets.ANDROID_KEY_ALIAS }}"
+          export/android/editor_keystore_pass = "${{ secrets.ANDROID_KEY_PASSWORD }}"
           EOF
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Import and validate project
         run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
 
-      - name: Export installable Android debug APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/.ci-debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+      - name: Export signed Android Release APK
         run: |
           mkdir -p build
-          cp "$HOME/.android/debug.keystore" .ci-debug.keystore
-          Godot_v4.3-stable_linux.x86_64 --headless --path . --export-debug "Android" build/SubwayNexus-debug.apk
-          test -s build/SubwayNexus-debug.apk
+          Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Android" build/SubwayNexus-release.apk
+          test -s build/SubwayNexus-release.apk
+          APK_BYTES="$(stat -c%s build/SubwayNexus-release.apk)"
+          APK_MB="$(awk -v bytes="$APK_BYTES" 'BEGIN { printf "%.2f", bytes / 1048576 }')"
+          echo "APK_BYTES=$APK_BYTES" >> "$GITHUB_OUTPUT"
+          echo "APK_MB=$APK_MB" >> "$GITHUB_OUTPUT"
+          echo "Release APK size: $APK_MB MB"
 
-      - name: Upload APK for mobile testing
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Subway-Nexus-Android-debug-APK
-          path: build/SubwayNexus-debug.apk
+          name: Subway-Nexus-Android-Release-APK
+          path: build/SubwayNexus-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
