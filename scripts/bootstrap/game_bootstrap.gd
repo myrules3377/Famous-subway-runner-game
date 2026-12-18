@@ -248,13 +248,13 @@ func _on_bottom_navigation(key: String) -> void:
 			else:
 				_update_hud()
 		"seasons":
-			_show_info_panel("NEXUS SEASONS", "SEASON 01 • DUBAI — SKY RUN WEEK\\nSeason missions and city rewards.\\n\\nSEASON 02 • PAKISTAN — LANTERN NIGHT FESTIVAL\\nExplore the Walled City and collect lantern coins.")
+			_show_info_panel("NEXUS SEASONS", "SEASON 01 • DUBAI — SKY RUN WEEK\nSeason missions and city rewards.\n\nSEASON 02 • PAKISTAN — LANTERN NIGHT FESTIVAL\nExplore the Walled City and collect lantern coins.")
 		"garage":
 			_show_character_panel()
 		"crew":
-			_show_info_panel("NEXUS CREW", "YOUR RUNNER CREW\\nChoose a runner in Garage and build your collection.\\nMore crew features will unlock as the game grows.")
+			_show_info_panel("NEXUS CREW", "YOUR RUNNER CREW\nChoose a runner in Garage and build your collection.\nMore crew features will unlock as the game grows.")
 		"profile":
-			_show_info_panel("RUNNER PROFILE", "SHAHZAD • LEVEL 27\\nYour progress is saved offline on this device.\\n\\nBest score: %d\\nDistance: %dm\\nSelected runner: %s" % [int(director.get("best_score")), int(director.get("distance_meters")), CharacterCatalog.get_character_name(CharacterCatalog.selected_id)])
+			_show_info_panel("RUNNER PROFILE", "SHAHZAD • LEVEL 27\nYour progress is saved offline on this device.\n\nBest score: %d\nDistance: %dm\nSelected runner: %s" % [int(director.get("score")), int(director.get("distance_meters")), CharacterCatalog.get_character_name(CharacterCatalog.selected_id)])
 
 func _show_info_panel(title_text: String, body_text: String) -> void:
 	if is_instance_valid(_character_panel):
