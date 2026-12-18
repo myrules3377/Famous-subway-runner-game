@@ -37,8 +37,10 @@ func _run() -> void:
 			visual.call("setup", index)
 			if not is_equal_approx(visual.position.y, -0.9):
 				failures.append("Character %d is not grounded at runner origin." % index)
-			if visual.get_child_count() < 8:
-				failures.append("Character %d did not build its expected visual parts." % index)
+			if visual.get_child_count() < 35:
+				failures.append("Character %d is missing VIP outfit, face, accessory and signature silhouette details." % index)
+			if int(visual.get("_character_id")) != index:
+				failures.append("Character %d did not preserve its unique visual identity." % index)
 			visual.free()
 	catalog.free()
 	if failures.is_empty():
