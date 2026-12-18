@@ -13,14 +13,14 @@
 - Android-friendly GL Compatibility renderer retained.
 
 ## Automated acceptance
-- [ ] Godot 4.3 import and parse.
-- [ ] Phase 1 foundation tests.
-- [ ] Phase 2 movement tests.
-- [ ] Phase 3 gameplay tests.
-- [ ] Phase 3.5 character catalog tests.
-- [ ] Phase 4 world design and graphics UI tests.
-- [ ] 3D scene boot under software OpenGL.
-- [ ] Android debug APK export.
+- [x] Godot 4.3 import and parse.
+- [x] Phase 1 foundation tests.
+- [x] Phase 2 movement tests.
+- [x] Phase 3 gameplay tests.
+- [x] Phase 3.5 character catalog tests.
+- [x] Phase 4 world design and graphics UI tests.
+- [x] 3D scene boot under software OpenGL.
+- [x] Android debug APK export.
 
 ## Device-only acceptance
 - [ ] Install and visually inspect on a physical Android phone.
