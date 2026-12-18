@@ -232,7 +232,7 @@ func _on_top_navigation(key: String) -> void:
 		"profile":
 			_show_info_panel("RUNNER PROFILE", "YOUR NEXUS PROFILE\nSelected runner: %s\nOffline profile is saved on this device." % CharacterCatalog.get_character_name(CharacterCatalog.selected_id))
 		"records":
-			_show_info_panel("RUN RECORDS", "BEST SESSION\nScore: %d\nDistance: %dm\nCurrent speed: %.1f" % [int(director.get("score")), int(director.get("distance_meters")), float(director.get("current_speed"))])
+			_show_info_panel("RUN RECORDS", "CURRENT RUN\nScore: %d\nDistance: %dm\nCurrent speed: %.1f" % [int(director.get("score")), int(director.get("distance_meters")), float(director.get("current_speed"))])
 		"controls":
 			_show_info_panel("RUNNER CONTROLS", "SWIPE LEFT / RIGHT  —  Change lane\nSWIPE UP  —  Jump\nSWIPE DOWN  —  Slide\nTap pause during a run to pause or resume.")
 		"settings":
@@ -252,6 +252,8 @@ func _on_bottom_navigation(key: String) -> void:
 			_show_character_panel()
 
 func _show_info_panel(title_text: String, body_text: String) -> void:
+	if is_instance_valid(_character_panel):
+		_character_panel.visible = false
 	if not is_instance_valid(_info_panel):
 		return
 	for child in _info_panel.get_children():
@@ -460,6 +462,8 @@ func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
 		portrait_world.add_child(visual)
 	return container
 func _show_character_panel() -> void:
+	if is_instance_valid(_info_panel):
+		_info_panel.visible = false
 	_character_panel.visible = true
 	_refresh_character_status()
 
