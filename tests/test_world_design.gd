@@ -79,6 +79,8 @@ func _run_tests() -> void:
 		game.call("_on_top_navigation", "records")
 		if not info_panel.visible:
 			failures.append("Records top navigation did not open its information panel")
+		elif info_panel.get_child_count() != 1:
+			failures.append("Switching information panels must remove stale content immediately.")
 		else:
 			var records_content := info_panel.get_child(0) as VBoxContainer
 			if records_content == null or records_content.get_child_count() < 2 or not String((records_content.get_child(1) as Label).text).begins_with("CURRENT RUN"):
