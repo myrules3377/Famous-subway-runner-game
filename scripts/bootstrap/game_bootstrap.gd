@@ -104,8 +104,8 @@ func _build_hud() -> void:
 	_character_button.pressed.connect(_show_character_panel)
 	for top_item in [
 		{"label": "PROFILE", "key": "profile"},
-		{"label": "EVENTS", "key": "events"},
-		{"label": "MISSIONS", "key": "missions"},
+		{"label": "RECORDS", "key": "records"},
+		{"label": "CONTROLS", "key": "controls"},
 		{"label": "SETTINGS", "key": "settings"}
 	]:
 		var top_index := _top_nav_buttons.size()
@@ -125,7 +125,7 @@ func _build_hud() -> void:
 		{"label": "⌂  HOME", "key": "home"},
 		{"label": "▶  RUN", "key": "run"},
 		{"label": "✦  GARAGE", "key": "garage"},
-		{"label": "◆  SHOP", "key": "shop"}
+		{"label": "◆  COLLECTION", "key": "collection"}
 	]
 	for bottom_index in range(bottom_items.size()):
 		var bottom_left := 0.025 + float(bottom_index) * 0.242
@@ -231,10 +231,10 @@ func _on_top_navigation(key: String) -> void:
 	match key:
 		"profile":
 			_show_info_panel("RUNNER PROFILE", "YOUR NEXUS PROFILE\\nSelected runner: %s\\nOffline profile is saved on this device." % CharacterCatalog.get_character_name(CharacterCatalog.selected_id))
-		"events":
-			_show_info_panel("NEXUS EVENTS", "EVENT HUB\\nSeasonal event screens are being prepared. Your offline runs remain available.")
-		"missions":
-			_show_info_panel("DAILY MISSIONS", "MISSION TRACKER\\nRun, jump and slide missions will be connected to the gameplay score system in the next content pass.")
+		"records":
+			_show_info_panel("RUN RECORDS", "BEST SESSION\\nScore: %d\\nDistance: %dm\\nCurrent speed: %.1f" % [int(director.get("score")), int(director.get("distance_meters")), float(director.get("current_speed"))])
+		"controls":
+			_show_info_panel("RUNNER CONTROLS", "SWIPE LEFT / RIGHT  —  Change lane\\nSWIPE UP  —  Jump\\nSWIPE DOWN  —  Slide\\nTap pause during a run to pause or resume.")
 		"settings":
 			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
 
@@ -248,8 +248,8 @@ func _on_bottom_navigation(key: String) -> void:
 			start_run()
 		"garage":
 			_show_character_panel()
-		"shop":
-			_show_info_panel("NEXUS SHOP", "CHARACTER VAULT\\nBrowse all 50 included 3D runners in the Garage. Character selection is available offline.")
+		"collection":
+			_show_character_panel()
 
 func _show_info_panel(title_text: String, body_text: String) -> void:
 	if not is_instance_valid(_info_panel):
