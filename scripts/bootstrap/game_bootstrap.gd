@@ -21,6 +21,8 @@ var _graphics_buttons: Array[Button] = []
 var _top_nav_buttons: Array[Button] = []
 var _bottom_nav_buttons: Array[Button] = []
 var _info_panel: PanelContainer
+var _season_button: Button
+var _event_button: Button
 var _camera_fov_target: float = 68.0
 
 func _ready() -> void:
@@ -78,28 +80,39 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color("#ffffff"))
 	title.anchor_left = 0.1
 	title.anchor_right = 0.9
-	title.offset_top = 22
+	title.offset_top = 18
 	title.offset_bottom = 66
+	title.add_theme_color_override("font_shadow_color", Color(0.0, 0.72, 0.92, 0.8))
+	title.add_theme_constant_override("shadow_offset_x", 2)
+	title.add_theme_constant_override("shadow_offset_y", 2)
 	root.add_child(title)
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 17)
 	_status_label.anchor_left = 0.1
 	_status_label.anchor_right = 0.9
-	_status_label.offset_top = 74
-	_status_label.offset_bottom = 108
+	_status_label.offset_top = 70
+	_status_label.offset_bottom = 102
 	root.add_child(_status_label)
 	_distance_label = Label.new()
 	_distance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_distance_label.add_theme_font_size_override("font_size", 16)
 	_distance_label.anchor_left = 0.1
 	_distance_label.anchor_right = 0.9
-	_distance_label.offset_top = 112
-	_distance_label.offset_bottom = 142
+	_distance_label.offset_top = 106
+	_distance_label.offset_bottom = 134
 	root.add_child(_distance_label)
-	_start_button = _make_button("START RUN", Vector2(0.25, 0.46), Vector2(0.75, 0.53), root)
+	_season_button = _make_button("SEASON 03  •  NEXUS NIGHT RUN", Vector2(0.08, 0.265), Vector2(0.92, 0.355), root)
+	_season_button.add_theme_font_size_override("font_size", 16)
+	_season_button.add_theme_color_override("font_color", Color("#ffd166"))
+	_season_button.pressed.connect(_on_bottom_navigation.bind("seasons"))
+	_event_button = _make_button("✦  LIMITED EVENT  •  NIGHT CIRCUIT", Vector2(0.12, 0.385), Vector2(0.88, 0.465), root)
+	_event_button.add_theme_font_size_override("font_size", 14)
+	_event_button.add_theme_color_override("font_color", Color("#00e5ff"))
+	_event_button.pressed.connect(_show_missions_page)
+	_start_button = _make_button("▶  START RUN", Vector2(0.22, 0.555), Vector2(0.78, 0.625), root)
 	_start_button.pressed.connect(start_run)
-	_character_button = _make_button("✦  CHARACTER GARAGE • 50 RUNNERS", Vector2(0.10, 0.55), Vector2(0.90, 0.62), root)
+	_character_button = _make_button("✦  CHARACTER GARAGE  •  50 RUNNERS", Vector2(0.10, 0.645), Vector2(0.90, 0.715), root)
 	_character_button.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
 	_character_button.pressed.connect(_show_character_panel)
 	for top_item in [
@@ -117,7 +130,7 @@ func _build_hud() -> void:
 	for quality_index in range(3):
 		var quality_names := ["LOW", "BALANCED", "HIGH"]
 		var left := 0.12 + float(quality_index) * 0.26
-		var quality_button := _make_button(quality_names[quality_index], Vector2(left, 0.66), Vector2(left + 0.24, 0.72), root)
+		var quality_button := _make_button(quality_names[quality_index], Vector2(left, 0.755), Vector2(left + 0.24, 0.815), root)
 		quality_button.add_theme_font_size_override("font_size", 14)
 		quality_button.pressed.connect(_set_graphics_quality.bind(quality_index))
 		_graphics_buttons.append(quality_button)
@@ -130,7 +143,7 @@ func _build_hud() -> void:
 	]
 	for bottom_index in range(bottom_items.size()):
 		var bottom_left := 0.018 + float(bottom_index) * 0.197
-		var bottom_button := _make_button(bottom_items[bottom_index].label, Vector2(bottom_left, 0.905), Vector2(bottom_left + 0.185, 0.99), root)
+		var bottom_button := _make_button(bottom_items[bottom_index].label, Vector2(bottom_left, 0.895), Vector2(bottom_left + 0.185, 0.985), root)
 		bottom_button.add_theme_font_size_override("font_size", 10)
 		bottom_button.add_theme_color_override("font_color", Color("#00e5ff"))
 		_bottom_nav_buttons.append(bottom_button)
@@ -212,20 +225,23 @@ func _update_graphics_buttons() -> void:
 
 func _build_info_panel(root: Control) -> void:
 	_info_panel = PanelContainer.new()
-	_info_panel.anchor_left = 0.09
-	_info_panel.anchor_top = 0.29
-	_info_panel.anchor_right = 0.91
-	_info_panel.anchor_bottom = 0.69
+	_info_panel.name = "NexusScreenPanel"
+	_info_panel.anchor_left = 0.035
+	_info_panel.anchor_top = 0.055
+	_info_panel.anchor_right = 0.965
+	_info_panel.anchor_bottom = 0.875
 	_info_panel.visible = false
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.018, 0.028, 0.055, 0.99)
-	panel_style.border_color = Color("#f5c451")
+	panel_style.bg_color = Color(0.008, 0.018, 0.038, 0.985)
+	panel_style.border_color = Color(0.0, 0.78, 0.92, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(22)
-	panel_style.content_margin_left = 20
-	panel_style.content_margin_right = 20
-	panel_style.content_margin_top = 18
-	panel_style.content_margin_bottom = 18
+	panel_style.set_corner_radius_all(26)
+	panel_style.shadow_color = Color(0.0, 0.55, 0.82, 0.22)
+	panel_style.shadow_size = 14
+	panel_style.content_margin_left = 16
+	panel_style.content_margin_right = 16
+	panel_style.content_margin_top = 16
+	panel_style.content_margin_bottom = 14
 	_info_panel.add_theme_stylebox_override("panel", panel_style)
 	root.add_child(_info_panel)
 
@@ -239,6 +255,9 @@ func _on_top_navigation(key: String) -> void:
 			_show_info_panel("RUNNER CONTROLS", "SWIPE LEFT / RIGHT  —  Change lane\nSWIPE UP  —  Jump\nSWIPE DOWN  —  Slide\nTap pause during a run to pause or resume.")
 		"settings":
 			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
+
+func _show_missions_page() -> void:
+	_show_info_panel("NIGHT CIRCUIT  /  MISSIONS", "DAILY RUN CHALLENGE\\nComplete a clean run and explore all three lanes.\\n\\nCOLLECTOR CHALLENGE\\nGather coins along the route. Progress is a visual demo in this UI phase.\\n\\nSEASON OBJECTIVES\\nDubai Skyline • Pakistan Heritage • Nexus Night Run")
 
 func _on_bottom_navigation(key: String) -> void:
 	match key:
@@ -261,35 +280,76 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 		_character_panel.visible = false
 	if not is_instance_valid(_info_panel):
 		return
-	# Remove old content immediately; queue_free() leaves stale children alive
-	# until the end of the frame and can make rapid panel changes show old data.
 	for child in _info_panel.get_children():
 		_info_panel.remove_child(child)
 		child.free()
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 14)
+	content.add_theme_constant_override("separation", 12)
 	_info_panel.add_child(content)
+	var eyebrow := Label.new()
+	eyebrow.text = "SUBWAY NEXUS  /  OFFLINE GAME INTERFACE"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyebrow.add_theme_font_size_override("font_size", 10)
+	eyebrow.add_theme_color_override("font_color", Color("#00d9f5"))
+	content.add_child(eyebrow)
 	var title_label := Label.new()
 	title_label.text = title_text
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 23)
+	title_label.add_theme_font_size_override("font_size", 25)
 	title_label.add_theme_color_override("font_color", Color("#ffd166"))
+	title_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.7, 0.9, 0.45))
 	content.add_child(title_label)
-	var body_label := Label.new()
-	body_label.text = body_text
-	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_label.add_theme_font_size_override("font_size", 16)
-	body_label.add_theme_color_override("font_color", Color("#e4edf8"))
-	content.add_child(body_label)
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(0, 2)
+	divider.color = Color(0.0, 0.78, 0.92, 0.72)
+	content.add_child(divider)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var cards := VBoxContainer.new()
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards.add_theme_constant_override("separation", 10)
+	scroll.add_child(cards)
+	var sections := body_text.split("\\n\\n", false)
+	for section_index in range(sections.size()):
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card_style := StyleBoxFlat.new()
+		card_style.bg_color = Color(0.025, 0.055, 0.09, 0.98)
+		card_style.border_color = Color("#f2bd55") if section_index == 0 else Color("#087f9d")
+		card_style.set_border_width_all(1)
+		card_style.set_corner_radius_all(17)
+		card_style.content_margin_left = 14
+		card_style.content_margin_right = 14
+		card_style.content_margin_top = 12
+		card_style.content_margin_bottom = 12
+		card.add_theme_stylebox_override("panel", card_style)
+		cards.add_child(card)
+		var card_label := Label.new()
+		card_label.text = sections[section_index].strip_edges()
+		card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card_label.add_theme_font_size_override("font_size", 15)
+		card_label.add_theme_color_override("font_color", Color("#e8f2ff"))
+		card.add_child(card_label)
 	var close_button := Button.new()
-	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(0, 46)
-	close_button.pressed.connect(func() -> void: _info_panel.visible = false)
+	close_button.text = "←  BACK"
+	close_button.custom_minimum_size = Vector2(0, 50)
+	close_button.add_theme_font_size_override("font_size", 16)
+	var close_style := StyleBoxFlat.new()
+	close_style.bg_color = Color(0.12, 0.095, 0.035, 1.0)
+	close_style.border_color = Color("#ffd166")
+	close_style.set_border_width_all(1)
+	close_style.set_corner_radius_all(14)
+	close_button.add_theme_stylebox_override("normal", close_style)
+	close_button.add_theme_color_override("font_color", Color("#ffe2a0"))
+	close_button.pressed.connect(func() -> void:
+		_info_panel.visible = false
+		_set_navigation_visible(GameStateMachine.current_state == GameStateMachine.State.MENU)
+	)
 	content.add_child(close_button)
 	_info_panel.visible = true
+	_set_navigation_visible(false)
 
 func _build_character_panel(root: Control) -> void:
 	_character_panel = PanelContainer.new()
@@ -623,8 +683,10 @@ func _update_hud() -> void:
 		return
 	match GameStateMachine.current_state:
 		GameStateMachine.State.MENU:
-			_status_label.text = "Swipe to move • Up to jump • Down to slide"
-			_start_button.text = "START RUN"
+			_status_label.text = "YOUR NEXT RUN STARTS HERE  •  SWIPE TO PLAY"
+			_start_button.text = "▶  START RUN"
+			_season_button.visible = true
+			_event_button.visible = true
 			_start_button.visible = true
 			_character_button.visible = true
 			_game_over_panel.visible = false
@@ -633,6 +695,8 @@ func _update_hud() -> void:
 			_set_navigation_visible(true)
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
+			_season_button.visible = false
+			_event_button.visible = false
 			_start_button.visible = false
 			_character_button.visible = false
 			_game_over_panel.visible = false
@@ -641,6 +705,8 @@ func _update_hud() -> void:
 			_set_navigation_visible(false)
 		GameStateMachine.State.PAUSED:
 			_status_label.text = "PAUSED  •  Tap RESUME or press Escape"
+			_season_button.visible = false
+			_event_button.visible = false
 			_start_button.text = "RESUME"
 			_start_button.visible = true
 			_character_button.visible = false
@@ -650,6 +716,8 @@ func _update_hud() -> void:
 			_set_navigation_visible(false)
 		GameStateMachine.State.GAME_OVER:
 			_status_label.text = "Obstacle hit! Ready for another run?"
+			_season_button.visible = false
+			_event_button.visible = false
 			_start_button.visible = false
 			_character_button.visible = false
 			_game_over_panel.visible = true
