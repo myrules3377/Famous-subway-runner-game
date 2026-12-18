@@ -19,6 +19,36 @@ func _run_tests() -> void:
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
 		failures.append("Main menu must expose Low, Balanced and High graphics controls")
+	else:
+		for button in graphics_buttons:
+			if not button.visible:
+				failures.append("Graphics quality controls must be visible in the main menu")
+				break
+	var game_over_panel := game.get("_game_over_panel") as Control
+	var pause_button := game.get("_pause_button") as Control
+	if not GameStateMachine.transition_to(GameStateMachine.State.RUNNING):
+		failures.append("Could not enter running state for HUD visibility test")
+	game.call("_update_hud")
+	if game_over_panel != null and game_over_panel.visible:
+		failures.append("Game-over card must be hidden during gameplay")
+	if pause_button != null and not pause_button.visible:
+		failures.append("Pause control must be visible during gameplay")
+	if graphics_buttons.size() == 3:
+		for button in graphics_buttons:
+			if button.visible:
+				failures.append("Graphics controls must not cover the runner during gameplay")
+				break
+	GameStateMachine.transition_to(GameStateMachine.State.GAME_OVER)
+	game.call("_update_hud")
+	if game_over_panel == null or not game_over_panel.visible:
+		failures.append("Game-over card must be visible after a collision")
+	if pause_button != null and pause_button.visible:
+		failures.append("Pause control must be hidden on the game-over screen")
+	if graphics_buttons.size() == 3:
+		for button in graphics_buttons:
+			if button.visible:
+				failures.append("Graphics controls must be hidden on the game-over screen")
+				break
 	if world == null:
 		failures.append("WorldBuilder is missing from the main scene")
 	else:
