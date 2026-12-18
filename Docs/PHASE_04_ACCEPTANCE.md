@@ -1,6 +1,6 @@
 # Phase 4 — High-End Graphics & World Design
 
-## Implemented and verified in the repository
+## Implemented in the repository (new changes await CI validation)
 - Three reusable 60m procedural world segments.
 - Subway tunnel sections, station signs, parked train carriage, bridge railings and distant city skyline.
 - Original procedural concrete, wet-floor, metallic rail, glass and cyan/gold emissive materials.
