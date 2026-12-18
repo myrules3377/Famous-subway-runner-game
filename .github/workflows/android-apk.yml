@@ -63,27 +63,40 @@ jobs:
 
       - name: Configure Android SDK and Release signing
         shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/subway-release.keystore"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          test -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" || { echo "Missing ANDROID_KEYSTORE_BASE64 repository secret"; exit 1; }
-          test -n "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" || { echo "Missing ANDROID_KEYSTORE_PASSWORD repository secret"; exit 1; }
-          test -n "${{ secrets.ANDROID_KEY_ALIAS }}" || { echo "Missing ANDROID_KEY_ALIAS repository secret"; exit 1; }
-          test -n "${{ secrets.ANDROID_KEY_PASSWORD }}" || { echo "Missing ANDROID_KEY_PASSWORD repository secret"; exit 1; }
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "$HOME/.android/subway-release.keystore"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/editor_keystore = "$HOME/.android/subway-release.keystore"
-          export/android/editor_keystore_user = "${{ secrets.ANDROID_KEY_ALIAS }}"
-          export/android/editor_keystore_pass = "${{ secrets.ANDROID_KEY_PASSWORD }}"
           EOF
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("export_presets.cfg")
+          s = p.read_text()
+          values = {
+              'keystore/release=': '"'+str(Path.home()/".android/subway-release.keystore")+'"',
+              'keystore/release_user=': '"'+os.environ["ANDROID_KEY_ALIAS"]+'"',
+              'keystore/release_password=': '"'+os.environ["ANDROID_KEY_PASSWORD"]+'"',
+          }
+          lines = s.splitlines()
+          for key, value in values.items():
+              lines = [line for line in lines if not line.startswith(key)]
+              lines.append(key + value)
+          p.write_text("\\n".join(lines) + "\\n")
+          PY
 
       - name: Import and validate project
         run: Godot_v4.3-stable_linux.x86_64 --headless --editor --path . --quit
