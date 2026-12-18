@@ -347,6 +347,7 @@ func _on_character_selected(character_id: int) -> void:
 func _refresh_character_status() -> void:
 	if is_instance_valid(_character_preview_visual):
 		_character_preview_visual.call("setup", CharacterCatalog.selected_id)
+		_character_preview_visual.position.y = 0.0
 	if _character_status != null:
 		_character_status.text = "Selected: %s • 50 original offline runners" % CharacterCatalog.get_character_name(CharacterCatalog.selected_id)
 	if _character_grid != null:
