@@ -37,7 +37,24 @@ func _run_tests() -> void:
 				break
 			var card_content := card.get_child(0) as VBoxContainer
 			if card_content == null or card_content.get_child_count() < 3:
-				failures.append("Character card must include portrait, name and select action")
+				failures.append("Character card must include 3D portrait, name and select action")
+				break
+			var portrait_container := card_content.get_child(0) as SubViewportContainer
+			if portrait_container == null or portrait_container.get_child_count() != 1:
+				failures.append("Every runner card must contain a 3D portrait viewport")
+				break
+			var portrait_viewport := portrait_container.get_child(0) as SubViewport
+			if portrait_viewport == null or portrait_viewport.get_child_count() != 1:
+				failures.append("Runner portrait viewport is missing its 3D scene")
+				break
+			var portrait_world := portrait_viewport.get_child(0) as Node3D
+			var has_character_model := false
+			if portrait_world != null:
+				for portrait_part in portrait_world.get_children():
+					if portrait_part is Node3D and portrait_part.get_script() != null:
+						has_character_model = true
+			if not has_character_model:
+				failures.append("Runner portrait does not contain its character model")
 				break
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
