@@ -22,6 +22,20 @@ func _run_tests() -> void:
 			failures.append("Selected procedural 3D character is missing from the runner")
 		elif character_visual.get_child_count() < 18:
 			failures.append("Runner character is missing the expected detailed outfit and face parts")
+	var character_grid := game.get("_character_grid") as GridContainer
+	if character_grid == null:
+		failures.append("Character Garage visual card grid is missing")
+	elif character_grid.get_child_count() != 50:
+		failures.append("Character Garage must render exactly 50 visual selection cards")
+	else:
+		for card in character_grid.get_children():
+			if not card is PanelContainer or card.get_child_count() != 1:
+				failures.append("Every character must use a visual card container")
+				break
+			var card_content := card.get_child(0) as VBoxContainer
+			if card_content == null or card_content.get_child_count() < 3:
+				failures.append("Character card must include portrait, name and select action")
+				break
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
 		failures.append("Main menu must expose Low, Balanced and High graphics controls")
