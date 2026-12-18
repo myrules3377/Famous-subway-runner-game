@@ -74,8 +74,8 @@ func _build_hud() -> void:
 	var title := Label.new()
 	title.text = "SUBWAY NEXUS"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.2))
+	title.add_theme_font_size_override("font_size", 34)
+	title.add_theme_color_override("font_color", Color("#ffffff"))
 	title.anchor_left = 0.1
 	title.anchor_right = 0.9
 	title.offset_top = 22
@@ -122,17 +122,19 @@ func _build_hud() -> void:
 		quality_button.pressed.connect(_set_graphics_quality.bind(quality_index))
 		_graphics_buttons.append(quality_button)
 	var bottom_items := [
-		{"label": "⌂  HOME", "key": "home"},
-		{"label": "▶  RUN", "key": "run"},
-		{"label": "✦  GARAGE", "key": "garage"},
-		{"label": "◆  COLLECTION", "key": "collection"}
+		{"label": "⌂\nRUN", "key": "run"},
+		{"label": "▤\nSEASONS", "key": "seasons"},
+		{"label": "✦\nGARAGE", "key": "garage"},
+		{"label": "♧\nCREW", "key": "crew"},
+		{"label": "◉\nPROFILE", "key": "profile"}
 	]
 	for bottom_index in range(bottom_items.size()):
-		var bottom_left := 0.025 + float(bottom_index) * 0.242
-		var bottom_button := _make_button(bottom_items[bottom_index].label, Vector2(bottom_left, 0.91), Vector2(bottom_left + 0.225, 0.985), root)
-		bottom_button.add_theme_font_size_override("font_size", 12)
-		bottom_button.pressed.connect(_on_bottom_navigation.bind(String(bottom_items[bottom_index].key)))
+		var bottom_left := 0.018 + float(bottom_index) * 0.197
+		var bottom_button := _make_button(bottom_items[bottom_index].label, Vector2(bottom_left, 0.905), Vector2(bottom_left + 0.185, 0.99), root)
+		bottom_button.add_theme_font_size_override("font_size", 10)
+		bottom_button.add_theme_color_override("font_color", Color("#00e5ff"))
 		_bottom_nav_buttons.append(bottom_button)
+		bottom_button.pressed.connect(_on_bottom_navigation.bind(String(bottom_items[bottom_index].key)))
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
 	_pause_button.pressed.connect(toggle_pause)
 	_game_over_panel = PanelContainer.new()
@@ -240,16 +242,19 @@ func _on_top_navigation(key: String) -> void:
 
 func _on_bottom_navigation(key: String) -> void:
 	match key:
-		"home":
-			if GameStateMachine.current_state != GameStateMachine.State.MENU:
-				GameStateMachine.transition_to(GameStateMachine.State.MENU)
-			_update_hud()
 		"run":
-			start_run()
+			if GameStateMachine.current_state == GameStateMachine.State.MENU:
+				start_run()
+			else:
+				_update_hud()
+		"seasons":
+			_show_info_panel("NEXUS SEASONS", "SEASON 01 • DUBAI — SKY RUN WEEK\\nSeason missions and city rewards.\\n\\nSEASON 02 • PAKISTAN — LANTERN NIGHT FESTIVAL\\nExplore the Walled City and collect lantern coins.")
 		"garage":
 			_show_character_panel()
-		"collection":
-			_show_character_panel()
+		"crew":
+			_show_info_panel("NEXUS CREW", "YOUR RUNNER CREW\\nChoose a runner in Garage and build your collection.\\nMore crew features will unlock as the game grows.")
+		"profile":
+			_show_info_panel("RUNNER PROFILE", "SHAHZAD • LEVEL 27\\nYour progress is saved offline on this device.\\n\\nBest score: %d\\nDistance: %dm\\nSelected runner: %s" % [int(director.get("best_score")), int(director.get("distance_meters")), CharacterCatalog.get_character_name(CharacterCatalog.selected_id)])
 
 func _show_info_panel(title_text: String, body_text: String) -> void:
 	if is_instance_valid(_character_panel):
