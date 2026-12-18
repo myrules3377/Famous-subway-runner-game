@@ -30,9 +30,20 @@
 - Canva editable design handoff has not been verified and is not claimed as complete.
 
 ## Latest verified automated build
-- Godot validation: https://github.com/myrules3377/Famous-subway-runner-game/actions/runs/50269748088
-- Android debug APK: https://github.com/myrules3377/Famous-subway-runner-game/actions/runs/50269748096
-- APK artifact: https://api.github.com/repos/myrules3377/Famous-subway-runner-game/actions/artifacts/17213788430/zip
-- Verified code commit: 47d082e68b3a1703f73552b7b1f9e553dba3fe69
 
-Both workflows completed successfully for the verified commit. The validation workflow passed all foundation, movement, gameplay, character catalog, Phase 4 world and 3D scene boot checks. The Android workflow exported and uploaded the debug APK. Physical device acceptance is still pending.
+Verified branch: `godot-phase-04-vip-character-garage`
+Verified commit: `f68559186f2b76c8b86ad1f80ce762d9fe7d625f`
+
+- Godot validation workflow: https://github.com/myrules3377/Famous-subway-runner-game/actions/runs/50328988168
+- Android debug APK workflow: https://github.com/myrules3377/Famous-subway-runner-game/actions/runs/50328988202
+- APK artifact ID: `17241970483` (GitHub Actions artifact; expires 2027-01-01)
+
+Both workflows completed successfully for the exact commit above. Godot 4.3 imported and parsed the project, all foundation, movement, gameplay, character catalog and Phase 4 tests passed, and the 3D boot scene launched under software OpenGL. The Android workflow exported an installable debug APK and uploaded it as an artifact.
+
+## Not yet accepted / honest limitations
+
+- Physical Android phone review has not been performed. Touch layout, visual framing, frame rate, memory use and thermal behavior remain unverified on the user's Tecno phone.
+- The current 50-model pack is documented as retro low-poly 3D, not photorealistic AAA characters. It should not be represented as the user's exact Canva reference art.
+- Canva editable design handoff is not verified.
+- The top and bottom navigation is implemented, but the four Collection/Garage actions currently open the same 50-runner vault; a separate collectible inventory is not implemented.
+- A successful CI APK export proves build/export, not that the APK has been installed and visually accepted on a physical device.
