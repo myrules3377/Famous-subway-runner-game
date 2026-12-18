@@ -4,6 +4,7 @@ extends Node3D
 @onready var runner: CharacterBody3D = $Runner
 @onready var camera: Camera3D = $Camera3D
 @onready var director: Node3D = $GameplayDirector
+@onready var world_builder: Node3D = $WorldBuilder
 
 var _hud: CanvasLayer
 var _status_label: Label
@@ -15,6 +16,7 @@ var _character_grid: GridContainer
 var _pause_button: Button
 var _game_over_panel: VBoxContainer
 var _distance_label: Label
+var _graphics_buttons: Array[Button] = []
 var _camera_fov_target: float = 68.0
 
 func _ready() -> void:
@@ -26,6 +28,7 @@ func _ready() -> void:
 	if GameStateMachine.current_state != GameStateMachine.State.MENU:
 		GameStateMachine.transition_to(GameStateMachine.State.MENU)
 	_build_hud()
+	_update_graphics_buttons()
 	_update_hud()
 
 func _process(_delta: float) -> void:
@@ -95,6 +98,13 @@ func _build_hud() -> void:
 	_character_button = _make_button("✦  CHARACTER GARAGE • 50 RUNNERS", Vector2(0.10, 0.55), Vector2(0.90, 0.62), root)
 	_character_button.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
 	_character_button.pressed.connect(_show_character_panel)
+	for quality_index in range(3):
+		var quality_names := ["LOW", "BALANCED", "HIGH"]
+		var left := 0.12 + float(quality_index) * 0.26
+		var quality_button := _make_button(quality_names[quality_index], Vector2(left, 0.66), Vector2(left + 0.24, 0.72), root)
+		quality_button.add_theme_font_size_override("font_size", 14)
+		quality_button.pressed.connect(_set_graphics_quality.bind(quality_index))
+		_graphics_buttons.append(quality_button)
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
 	_pause_button.pressed.connect(toggle_pause)
 	_game_over_panel = VBoxContainer.new()
@@ -117,6 +127,19 @@ func _build_hud() -> void:
 	restart_button.pressed.connect(start_run)
 	_game_over_panel.visible = false
 	_build_character_panel(root)
+
+
+func _set_graphics_quality(quality_index: int) -> void:
+	var quality := clampi(quality_index, 0, 2)
+	if SettingsService.set_setting("graphics", "quality", quality):
+		world_builder.call("apply_graphics_quality", quality)
+	_update_graphics_buttons()
+
+func _update_graphics_buttons() -> void:
+	var selected_quality := int(SettingsService.get_setting("graphics", "quality", 1))
+	var names := ["LOW", "BALANCED", "HIGH"]
+	for index in range(_graphics_buttons.size()):
+		_graphics_buttons[index].text = ("✓ " if index == selected_quality else "") + names[index]
 
 func _build_character_panel(root: Control) -> void:
 	_character_panel = PanelContainer.new()
