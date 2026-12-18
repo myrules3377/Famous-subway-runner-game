@@ -220,12 +220,42 @@ func _build_character_panel(root: Control) -> void:
 	_character_grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(_character_grid)
 	for character_id in CharacterCatalog.CHARACTER_COUNT:
+		var card := PanelContainer.new()
+		card.custom_minimum_size = Vector2(0, 112)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card_style := StyleBoxFlat.new()
+		card_style.bg_color = Color(0.035, 0.075, 0.12, 0.98)
+		card_style.border_color = Color(0.0, 0.72, 0.9, 0.55)
+		card_style.set_border_width_all(1)
+		card_style.set_corner_radius_all(14)
+		card_style.content_margin_left = 7
+		card_style.content_margin_right = 7
+		card_style.content_margin_top = 7
+		card_style.content_margin_bottom = 7
+		card.add_theme_stylebox_override("panel", card_style)
+		_character_grid.add_child(card)
+		var card_content := VBoxContainer.new()
+		card_content.add_theme_constant_override("separation", 5)
+		card.add_child(card_content)
+		var portrait := Label.new()
+		portrait.text = "✦  %02d" % (character_id + 1)
+		portrait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		portrait.add_theme_font_size_override("font_size", 22)
+		portrait.add_theme_color_override("font_color", Color(0.0, 0.88, 1.0))
+		card_content.add_child(portrait)
+		var character_name := Label.new()
+		character_name.text = CharacterCatalog.get_character_name(character_id)
+		character_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		character_name.add_theme_font_size_override("font_size", 12)
+		character_name.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0))
+		card_content.add_child(character_name)
 		var button := Button.new()
-		button.text = "%02d  •  %s" % [character_id + 1, CharacterCatalog.get_character_name(character_id)]
-		button.custom_minimum_size = Vector2(0, 52)
+		button.text = "SELECT" if character_id != CharacterCatalog.selected_id else "✓ SELECTED"
+		button.custom_minimum_size = Vector2(0, 34)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 12)
 		button.pressed.connect(_select_character.bind(character_id))
-		_character_grid.add_child(button)
+		card_content.add_child(button)
 	var close_button := Button.new()
 	close_button.text = "BACK TO GAME"
 	close_button.custom_minimum_size = Vector2(0, 48)
@@ -249,6 +279,28 @@ func _on_character_selected(character_id: int) -> void:
 func _refresh_character_status() -> void:
 	if _character_status != null:
 		_character_status.text = "Selected: %s • 50 original offline runners" % CharacterCatalog.get_character_name(CharacterCatalog.selected_id)
+	if _character_grid != null:
+		for character_id in range(_character_grid.get_child_count()):
+			var card := _character_grid.get_child(character_id) as PanelContainer
+			if card == null:
+				continue
+			var content := card.get_child(0) as VBoxContainer
+			if content == null or content.get_child_count() < 3:
+				continue
+			var select_button := content.get_child(2) as Button
+			if select_button != null:
+				select_button.text = "✓ SELECTED" if character_id == CharacterCatalog.selected_id else "SELECT"
+			var card_style := StyleBoxFlat.new()
+			var selected := character_id == CharacterCatalog.selected_id
+			card_style.bg_color = Color(0.12, 0.105, 0.055, 0.99) if selected else Color(0.035, 0.075, 0.12, 0.98)
+			card_style.border_color = Color(1.0, 0.78, 0.2, 1.0) if selected else Color(0.0, 0.72, 0.9, 0.55)
+			card_style.set_border_width_all(2 if selected else 1)
+			card_style.set_corner_radius_all(14)
+			card_style.content_margin_left = 7
+			card_style.content_margin_right = 7
+			card_style.content_margin_top = 7
+			card_style.content_margin_bottom = 7
+			card.add_theme_stylebox_override("panel", card_style)
 
 func _make_button(label_text: String, top_left: Vector2, bottom_right: Vector2, parent: Control) -> Button:
 	var button := Button.new()
