@@ -285,6 +285,17 @@ func _build_character_panel(root: Control) -> void:
 		button.custom_minimum_size = Vector2(0, 34)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 12)
+		var select_style := StyleBoxFlat.new()
+		select_style.bg_color = Color(0.075, 0.13, 0.19, 1.0)
+		select_style.border_color = Color(0.0, 0.78, 0.92, 0.85)
+		select_style.set_border_width_all(1)
+		select_style.set_corner_radius_all(10)
+		button.add_theme_stylebox_override("normal", select_style)
+		var select_hover := select_style.duplicate() as StyleBoxFlat
+		select_hover.bg_color = Color(0.12, 0.2, 0.25, 1.0)
+		select_hover.border_color = Color(1.0, 0.8, 0.3, 1.0)
+		button.add_theme_stylebox_override("hover", select_hover)
+		button.add_theme_color_override("font_color", Color(1.0, 0.84, 0.38))
 		button.pressed.connect(_select_character.bind(character_id))
 		card_content.add_child(button)
 	var close_button := Button.new()
@@ -303,11 +314,35 @@ func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(112, 128)
 	viewport.own_world_3d = true
-	viewport.transparent_bg = true
+	viewport.transparent_bg = false
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	container.add_child(viewport)
 	var portrait_world := Node3D.new()
 	viewport.add_child(portrait_world)
+	var portrait_environment := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.012, 0.025, 0.05)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.42, 0.52, 0.68)
+	environment.ambient_light_energy = 0.55
+	portrait_environment.environment = environment
+	portrait_world.add_child(portrait_environment)
+	var halo := MeshInstance3D.new()
+	var halo_mesh := TorusMesh.new()
+	halo_mesh.inner_radius = 0.76
+	halo_mesh.outer_radius = 0.82
+	halo.mesh = halo_mesh
+	halo.position = Vector3(0.0, 1.05, -0.42)
+	var halo_material := StandardMaterial3D.new()
+	var halo_colors := [Color("#00d9ff"), Color("#ffd166"), Color("#ff4d6d"), Color("#8ac926"), Color("#9b5de5")]
+	halo_material.albedo_color = halo_colors[character_id % halo_colors.size()]
+	halo_material.emission_enabled = true
+	halo_material.emission = halo_colors[character_id % halo_colors.size()] * 0.65
+	halo_material.metallic = 0.55
+	halo_material.roughness = 0.24
+	halo.material_override = halo_material
+	portrait_world.add_child(halo)
 	var portrait_camera := Camera3D.new()
 	portrait_camera.position = Vector3(0.0, 1.15, 4.1)
 	portrait_camera.current = true
