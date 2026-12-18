@@ -309,7 +309,8 @@ func _rebuild_recycled_segment(segment: Node3D) -> void:
 	for child in segment.get_children():
 		if child is OmniLight3D and is_instance_valid(child):
 			_lights.erase(child)
-	segment.get_children().map(func(child: Node) -> void: child.queue_free())
+	for child in segment.get_children():
+		child.queue_free()
 	_build_segment(segment, _segment_recycle_count)
 
 func _add_multimesh(parent: Node3D, mesh: Mesh, transforms: Array[Transform3D], material: Material) -> MultiMeshInstance3D:
