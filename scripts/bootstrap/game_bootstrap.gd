@@ -256,8 +256,11 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 		_character_panel.visible = false
 	if not is_instance_valid(_info_panel):
 		return
+	# Remove old content immediately; queue_free() leaves stale children alive
+	# until the end of the frame and can make rapid panel changes show old data.
 	for child in _info_panel.get_children():
-		child.queue_free()
+		_info_panel.remove_child(child)
+		child.free()
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 14)
 	_info_panel.add_child(content)
@@ -285,10 +288,10 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 
 func _build_character_panel(root: Control) -> void:
 	_character_panel = PanelContainer.new()
-	_character_panel.anchor_left = 0.04
-	_character_panel.anchor_top = 0.14
-	_character_panel.anchor_right = 0.96
-	_character_panel.anchor_bottom = 0.88
+	_character_panel.anchor_left = 0.025
+	_character_panel.anchor_top = 0.075
+	_character_panel.anchor_right = 0.975
+	_character_panel.anchor_bottom = 0.925
 	_character_panel.visible = false
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.025, 0.035, 0.06, 0.98)
@@ -307,20 +310,22 @@ func _build_character_panel(root: Control) -> void:
 	var heading := Label.new()
 	heading.text = "NEXUS VIP CHARACTER VAULT"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 24)
+	heading.add_theme_font_size_override("font_size", 20)
 	heading.add_theme_color_override("font_color", Color(1.0, 0.78, 0.18))
 	content.add_child(heading)
 	_character_status = Label.new()
 	_character_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_character_status.text = "50 UNIQUE RUNNERS  •  PREMIUM 3D PREVIEW  •  OFFLINE"
+	_character_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_character_status.add_theme_font_size_override("font_size", 12)
+	_character_status.text = "50 UNIQUE RUNNERS  •  3D PREVIEW  •  OFFLINE"
 	content.add_child(_character_status)
 	var preview_container := SubViewportContainer.new()
-	preview_container.custom_minimum_size = Vector2(0, 238)
+	preview_container.custom_minimum_size = Vector2(0, 112)
 	preview_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview_container.stretch = true
 	content.add_child(preview_container)
 	var preview_viewport := SubViewport.new()
-	preview_viewport.size = Vector2i(480, 300)
+	preview_viewport.size = Vector2i(480, 220)
 	preview_viewport.own_world_3d = true
 	preview_viewport.transparent_bg = true
 	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -356,7 +361,7 @@ func _build_character_panel(root: Control) -> void:
 	scroll.add_child(_character_grid)
 	for character_id in CharacterCatalog.CHARACTER_COUNT:
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(0, 190)
+		card.custom_minimum_size = Vector2(0, 156)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var card_style := StyleBoxFlat.new()
 		card_style.bg_color = Color(0.025, 0.045, 0.085, 0.99)
@@ -400,15 +405,18 @@ func _build_character_panel(root: Control) -> void:
 		card_content.add_child(button)
 	var close_button := Button.new()
 	close_button.text = "BACK TO GAME"
-	close_button.custom_minimum_size = Vector2(0, 48)
-	close_button.pressed.connect(func() -> void: _character_panel.visible = false)
+	close_button.custom_minimum_size = Vector2(0, 40)
+	close_button.pressed.connect(func() -> void:
+		_character_panel.visible = false
+		_set_navigation_visible(GameStateMachine.current_state == GameStateMachine.State.MENU)
+	)
 	content.add_child(close_button)
 	_refresh_character_status()
 
 func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
 	# Render each identity once, then freeze the viewport to limit mobile GPU cost.
 	var container := SubViewportContainer.new()
-	container.custom_minimum_size = Vector2(0, 112)
+	container.custom_minimum_size = Vector2(0, 84)
 	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	container.stretch = true
 	var viewport := SubViewport.new()
@@ -464,7 +472,10 @@ func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
 func _show_character_panel() -> void:
 	if is_instance_valid(_info_panel):
 		_info_panel.visible = false
+	if not is_instance_valid(_character_panel):
+		return
 	_character_panel.visible = true
+	_set_navigation_visible(false)
 	_refresh_character_status()
 
 func _select_character(character_id: int) -> void:
