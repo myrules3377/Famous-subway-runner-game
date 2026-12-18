@@ -778,7 +778,7 @@ func _set_navigation_visible(should_show: bool) -> void:
 	for button in _bottom_nav_buttons:
 		if is_instance_valid(button):
 			button.visible = should_show
-	if is_instance_valid(_info_panel) and not should_show and GameStateMachine.current_state != GameStateMachine.State.MENU:
+	if is_instance_valid(_info_panel) and not should_show and (GameStateMachine.current_state == GameStateMachine.State.RUNNING or GameStateMachine.current_state == GameStateMachine.State.GAME_OVER):
 		_info_panel.visible = false
 
 func _set_graphics_controls_visible(should_show: bool) -> void:
