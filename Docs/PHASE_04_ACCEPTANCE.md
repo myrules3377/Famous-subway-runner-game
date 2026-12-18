@@ -12,6 +12,15 @@
 - Low, Balanced and High graphics controls in the main menu; settings persist locally.
 - Android-friendly GL Compatibility renderer retained.
 
+## Device screenshot repair — implementation update
+- Rebuilt the game-over state as a dark cyan/gold bordered card with a single clear Play Again action.
+- Graphics quality controls now appear only in the main menu; they are hidden during running, pause and game-over states so they cannot cover the runner or gameplay.
+- Pause control is shown only while running or paused.
+- Applied a consistent dark glass / cyan / gold style to primary and graphics buttons.
+- Improved the original procedural runner with camera-facing facial features, jacket details, belt, shoe layers, cap silhouette and backpack placement.
+- Added regression assertions for character detail presence and HUD visibility across menu, running and game-over states.
+- Created an editable Canva visual design reference for the game's visual identity, home screen, in-run HUD and game-over/character presentation. The Canva reference is a design artifact; Godot runtime UI remains implemented in native Controls for responsive scaling.
+
 ## Automated acceptance
 - [x] Godot 4.3 import and parse.
 - [x] Phase 1 foundation tests.
@@ -23,7 +32,7 @@
 - [x] Android debug APK export.
 
 ## Device-only acceptance
-- [ ] Install and visually inspect on a physical Android phone.
+- [ ] Install and visually inspect on a physical Android phone, including the revised game-over layout and character readability.
 - [ ] Measure frame rate, heat and memory in Low/Balanced/High.
 - [ ] Confirm weather and lighting transitions remain smooth on target devices.
 
