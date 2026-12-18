@@ -15,6 +15,14 @@
 - Automated tests load and instantiate all 50 GLB scenes, verify unique paths and names, find their humanoid skeletons and animation players, and check Garage portraits and selected runner integration.
 - Automated tests also cover world recycling, GPU instancing, weather modes, graphics tiers, HUD visibility and scene boot.
 
+## Premium home navigation update
+- Added four top controls: Profile, Records, Controls and Settings.
+- Added four bottom controls: Home, Run, Garage and Collection.
+- Profile reads the currently selected offline runner; Records reads the live run score, distance and speed; Controls displays the real swipe/keyboard instructions; Settings explains the existing saved graphics tiers.
+- Garage and Collection open the existing 50-character 3D vault; Run starts the current run; Home returns to the menu when the state machine permits.
+- Added automated HUD assertions for top/bottom control count, home visibility and Profile/Records/Controls panel routing.
+- Event economy, daily rewards, online leaderboard and paid shop are not claimed as implemented.
+
 ## Remaining acceptance gates
 - Physical Android phone review is still required for visual framing, touch interaction, frame rate, memory and thermal behavior. CI cannot substitute for the actual target device.
 - The subway environment and main menu/HUD still use a mix of procedural geometry and native Godot controls; they need a final art-directed polish pass after the character assets are reviewed on-device.
