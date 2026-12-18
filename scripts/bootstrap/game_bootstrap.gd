@@ -15,6 +15,7 @@ var _character_grid: GridContainer
 var _pause_button: Button
 var _game_over_panel: VBoxContainer
 var _distance_label: Label
+var _camera_fov_target: float = 68.0
 
 func _ready() -> void:
 	_configure_input_actions()
@@ -28,8 +29,14 @@ func _ready() -> void:
 	_update_hud()
 
 func _process(_delta: float) -> void:
-	var target := runner.global_position + Vector3(0.0, 4.5, 8.0)
-	camera.global_position = camera.global_position.lerp(target, 0.08)
+	var running := GameStateMachine.is_running()
+	var speed_value := float(director.get("current_speed"))
+	var camera_height := 4.5 if not running else 4.85 + clampf((speed_value - 12.0) * 0.035, 0.0, 0.38)
+	var camera_distance := 8.0 if not running else 8.7
+	var target := runner.global_position + Vector3(0.0, camera_height, camera_distance)
+	camera.global_position = camera.global_position.lerp(target, 0.065)
+	_camera_fov_target = 68.0 if not running else 69.0 + clampf((speed_value - 12.0) * 0.62, 0.0, 6.2)
+	camera.fov = lerpf(camera.fov, _camera_fov_target, 0.045)
 	camera.look_at(runner.global_position + Vector3(0.0, 1.0, -7.0), Vector3.UP)
 	if Input.is_action_just_pressed("pause"):
 		toggle_pause()
