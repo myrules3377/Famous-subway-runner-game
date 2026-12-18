@@ -110,6 +110,14 @@ func _run_tests() -> void:
 			if button.visible:
 				failures.append("Graphics controls must not cover the runner during gameplay")
 				break
+	for button in top_nav_buttons:
+		if button.visible:
+			failures.append("Top navigation must hide during gameplay")
+			break
+	for button in bottom_nav_buttons:
+		if button.visible:
+			failures.append("Bottom navigation must hide during gameplay")
+			break
 	if state_machine != null:
 		state_machine.call("transition_to", 4)
 	game.call("_update_hud")
@@ -117,6 +125,14 @@ func _run_tests() -> void:
 		failures.append("Game-over card must be visible after a collision")
 	if pause_button != null and pause_button.visible:
 		failures.append("Pause control must be hidden on the game-over screen")
+	for button in top_nav_buttons:
+		if button.visible:
+			failures.append("Top navigation must be hidden on the game-over screen")
+			break
+	for button in bottom_nav_buttons:
+		if button.visible:
+			failures.append("Bottom navigation must be hidden on the game-over screen")
+			break
 	if graphics_buttons.size() == 3:
 		for button in graphics_buttons:
 			if button.visible:
