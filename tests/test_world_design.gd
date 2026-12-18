@@ -79,9 +79,20 @@ func _run_tests() -> void:
 		game.call("_on_top_navigation", "records")
 		if not info_panel.visible:
 			failures.append("Records top navigation did not open its information panel")
+		else:
+			var records_content := info_panel.get_child(0) as VBoxContainer
+			if records_content == null or records_content.get_child_count() < 2 or not String((records_content.get_child(1) as Label).text).begins_with("CURRENT RUN"):
+				failures.append("Records panel must accurately identify its values as the current run, not a saved best record.")
 		game.call("_on_top_navigation", "controls")
 		if not info_panel.visible:
 			failures.append("Controls top navigation did not open its information panel")
+		var character_panel := game.get("_character_panel") as Control
+		game.call("_show_character_panel")
+		if character_panel == null or not character_panel.visible or info_panel.visible:
+			failures.append("Opening Character Garage must close the top-navigation information panel.")
+		game.call("_on_top_navigation", "settings")
+		if not info_panel.visible or (character_panel != null and character_panel.visible):
+			failures.append("Opening Settings must close Character Garage and show only the information panel.")
 		info_panel.visible = false
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
