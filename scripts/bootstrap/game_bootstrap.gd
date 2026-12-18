@@ -257,7 +257,7 @@ func _on_top_navigation(key: String) -> void:
 			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
 
 func _show_missions_page() -> void:
-	_show_info_panel("NIGHT CIRCUIT  /  MISSIONS", "DAILY RUN CHALLENGE\\nComplete a clean run and explore all three lanes.\\n\\nCOLLECTOR CHALLENGE\\nGather coins along the route. Progress is a visual demo in this UI phase.\\n\\nSEASON OBJECTIVES\\nDubai Skyline • Pakistan Heritage • Nexus Night Run")
+	_show_info_panel("NIGHT CIRCUIT  /  MISSIONS", "DAILY RUN CHALLENGE\nComplete a clean run and explore all three lanes.\n\nCOLLECTOR CHALLENGE\nGather coins along the route. Progress is a visual demo in this UI phase.\n\nSEASON OBJECTIVES\nDubai Skyline • Pakistan Heritage • Nexus Night Run")
 
 func _on_bottom_navigation(key: String) -> void:
 	match key:
@@ -311,7 +311,7 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cards.add_theme_constant_override("separation", 10)
 	scroll.add_child(cards)
-	var sections := body_text.split("\\n\\n", false)
+	var sections := body_text.split("\n\n", false)
 	for section_index in range(sections.size()):
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -345,10 +345,15 @@ func _show_info_panel(title_text: String, body_text: String) -> void:
 	close_button.add_theme_color_override("font_color", Color("#ffe2a0"))
 	close_button.pressed.connect(func() -> void:
 		_info_panel.visible = false
-		_set_navigation_visible(GameStateMachine.current_state == GameStateMachine.State.MENU)
+		_update_hud()
 	)
 	content.add_child(close_button)
 	_info_panel.visible = true
+	_start_button.visible = false
+	_character_button.visible = false
+	_season_button.visible = false
+	_event_button.visible = false
+	_set_graphics_controls_visible(false)
 	_set_navigation_visible(false)
 
 func _build_character_panel(root: Control) -> void:
@@ -473,7 +478,7 @@ func _build_character_panel(root: Control) -> void:
 	close_button.custom_minimum_size = Vector2(0, 40)
 	close_button.pressed.connect(func() -> void:
 		_character_panel.visible = false
-		_set_navigation_visible(GameStateMachine.current_state == GameStateMachine.State.MENU)
+		_update_hud()
 	)
 	content.add_child(close_button)
 	_refresh_character_status()
@@ -540,6 +545,10 @@ func _show_character_panel() -> void:
 	if not is_instance_valid(_character_panel):
 		return
 	_character_panel.visible = true
+	_start_button.visible = false
+	_season_button.visible = false
+	_event_button.visible = false
+	_set_graphics_controls_visible(false)
 	_set_navigation_visible(false)
 	_refresh_character_status()
 
