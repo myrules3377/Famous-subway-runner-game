@@ -367,3 +367,10 @@ func _add_signature_style(body_material: Material, accent_material: Material, ha
 	emblem.size = Vector3(0.12, 0.12, 0.035)
 	emblem.rotation_degrees.z = float(_character_id % 4) * 15.0
 	_part(self, emblem, Vector3(-0.22 if _character_id % 2 == 0 else 0.22, 1.35, 0.285), Vector3.ONE, gold)
+	var chest_panel := BoxMesh.new()
+	chest_panel.size = Vector3(0.34, 0.24, 0.035)
+	_part(self, chest_panel, Vector3(0.0, 1.05, 0.30), Vector3.ONE, body_material)
+	var boot_guard := BoxMesh.new()
+	boot_guard.size = Vector3(0.22, 0.07, 0.08)
+	_part(self, boot_guard, Vector3(-0.18, 0.18, 0.19), Vector3.ONE, shoe_material)
+	_part(self, boot_guard, Vector3(0.18, 0.18, 0.19), Vector3.ONE, shoe_material)
