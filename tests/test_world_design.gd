@@ -17,14 +17,16 @@ func _run_tests() -> void:
 	var world: Node = game.get_node_or_null("WorldBuilder")
 	var runner: Node3D = game.get_node_or_null("Runner") as Node3D
 	if runner != null:
-		var character_visual := runner.get_node_or_null("ProceduralCharacter")
+		var character_visual := runner.get_node_or_null("SelectedVIPCharacter")
 		if character_visual == null:
-			failures.append("Selected procedural 3D character is missing from the runner")
-		elif character_visual.get_child_count() < 18:
-			failures.append("Runner character is missing the expected detailed outfit and face parts")
+			failures.append("Selected imported VIP 3D character is missing from the runner")
+		elif _find_skeleton(character_visual) == null:
+			failures.append("Runner character is missing its imported humanoid skeleton")
 	var character_preview := game.get("_character_preview_visual") as Node3D
-	if character_preview == null or character_preview.get_child_count() < 18:
-		failures.append("Character Garage must show the selected detailed 3D character in its live preview")
+	if character_preview == null or character_preview.get_child_count() < 1:
+		failures.append("Character Garage must show the selected imported 3D character in its live preview")
+	elif _find_skeleton(character_preview) == null:
+		failures.append("Character Garage live preview is missing its imported humanoid skeleton")
 	var character_grid := game.get("_character_grid") as GridContainer
 	if character_grid == null:
 		failures.append("Character Garage visual card grid is missing")
@@ -48,13 +50,8 @@ func _run_tests() -> void:
 				failures.append("Runner portrait viewport is missing its 3D scene")
 				break
 			var portrait_world := portrait_viewport.get_child(0) as Node3D
-			var has_character_model := false
-			if portrait_world != null:
-				for portrait_part in portrait_world.get_children():
-					if portrait_part is Node3D and portrait_part.get_script() != null:
-						has_character_model = true
-			if not has_character_model:
-				failures.append("Runner portrait does not contain its character model")
+			if portrait_world == null or _find_skeleton(portrait_world) == null:
+				failures.append("Runner portrait does not contain its imported rigged 3D character")
 				break
 	var graphics_buttons := game.get("_graphics_buttons") as Array
 	if graphics_buttons.size() != 3:
@@ -156,3 +153,12 @@ func _finish(failures: Array[String]) -> void:
 	for failure in failures:
 		push_error("FAIL: " + failure)
 	quit(1)
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
