@@ -228,7 +228,7 @@ func _build_character_panel(root: Control) -> void:
 	preview_camera.position = Vector3(0, 2.05, 4.8)
 	preview_camera.current = true
 	preview_world.add_child(preview_camera)
-	preview_camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	preview_camera.look_at_from_position(preview_camera.position, Vector3(0, 1.0, 0), Vector3.UP)
 	var preview_light := DirectionalLight3D.new()
 	preview_light.rotation_degrees = Vector3(-28, -24, 0)
 	preview_light.light_energy = 1.35
@@ -344,7 +344,7 @@ func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
 	portrait_camera.position = Vector3(0.0, 1.15, 4.1)
 	portrait_camera.current = true
 	portrait_world.add_child(portrait_camera)
-	portrait_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	portrait_camera.look_at_from_position(portrait_camera.position, Vector3(0.0, 1.0, 0.0), Vector3.UP)
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-24.0, -20.0, 0.0)
 	key_light.light_energy = 1.25
