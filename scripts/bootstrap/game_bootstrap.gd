@@ -14,7 +14,7 @@ var _character_panel: PanelContainer
 var _character_status: Label
 var _character_grid: GridContainer
 var _pause_button: Button
-var _game_over_panel: VBoxContainer
+var _game_over_panel: PanelContainer
 var _distance_label: Label
 var _graphics_buttons: Array[Button] = []
 var _camera_fov_target: float = 68.0
@@ -107,23 +107,50 @@ func _build_hud() -> void:
 		_graphics_buttons.append(quality_button)
 	_pause_button = _make_button("Ⅱ", Vector2(0.82, 0.04), Vector2(0.97, 0.11), root)
 	_pause_button.pressed.connect(toggle_pause)
-	_game_over_panel = VBoxContainer.new()
-	_game_over_panel.anchor_left = 0.2
-	_game_over_panel.anchor_right = 0.8
-	_game_over_panel.anchor_top = 0.42
-	_game_over_panel.anchor_bottom = 0.62
-	_game_over_panel.add_theme_constant_override("separation", 14)
+	_game_over_panel = PanelContainer.new()
+	_game_over_panel.name = "GameOverCard"
+	_game_over_panel.anchor_left = 0.12
+	_game_over_panel.anchor_right = 0.88
+	_game_over_panel.anchor_top = 0.405
+	_game_over_panel.anchor_bottom = 0.625
+	var game_over_style := StyleBoxFlat.new()
+	game_over_style.bg_color = Color(0.018, 0.035, 0.065, 0.96)
+	game_over_style.border_color = Color(0.0, 0.82, 0.96, 0.9)
+	game_over_style.set_border_width_all(2)
+	game_over_style.set_corner_radius_all(22)
+	game_over_style.content_margin_left = 18
+	game_over_style.content_margin_right = 18
+	game_over_style.content_margin_top = 12
+	game_over_style.content_margin_bottom = 12
+	_game_over_panel.add_theme_stylebox_override("panel", game_over_style)
 	root.add_child(_game_over_panel)
+	var game_over_content := VBoxContainer.new()
+	game_over_content.add_theme_constant_override("separation", 8)
+	_game_over_panel.add_child(game_over_content)
 	var game_over_label := Label.new()
-	game_over_label.text = "RUN OVER"
+	game_over_label.text = "RUN ENDED"
 	game_over_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	game_over_label.add_theme_font_size_override("font_size", 28)
-	game_over_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3))
-	_game_over_panel.add_child(game_over_label)
+	game_over_label.add_theme_font_size_override("font_size", 30)
+	game_over_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25))
+	game_over_content.add_child(game_over_label)
+	var game_over_hint := Label.new()
+	game_over_hint.text = "Every run makes you stronger."
+	game_over_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	game_over_hint.add_theme_font_size_override("font_size", 15)
+	game_over_hint.add_theme_color_override("font_color", Color(0.78, 0.88, 0.96))
+	game_over_content.add_child(game_over_hint)
 	var restart_button := Button.new()
 	restart_button.text = "PLAY AGAIN"
-	restart_button.custom_minimum_size = Vector2(0, 56)
-	_game_over_panel.add_child(restart_button)
+	restart_button.custom_minimum_size = Vector2(0, 54)
+	restart_button.add_theme_font_size_override("font_size", 19)
+	var restart_style := StyleBoxFlat.new()
+	restart_style.bg_color = Color(0.0, 0.72, 0.84, 1.0)
+	restart_style.set_corner_radius_all(14)
+	restart_button.add_theme_stylebox_override("normal", restart_style)
+	var restart_hover := restart_style.duplicate() as StyleBoxFlat
+	restart_hover.bg_color = Color(0.0, 0.84, 0.94, 1.0)
+	restart_button.add_theme_stylebox_override("hover", restart_hover)
+	game_over_content.add_child(restart_button)
 	restart_button.pressed.connect(start_run)
 	_game_over_panel.visible = false
 	_build_character_panel(root)
@@ -263,19 +290,32 @@ func _update_hud() -> void:
 			_start_button.visible = true
 			_character_button.visible = true
 			_game_over_panel.visible = false
+			_pause_button.visible = false
+			_set_graphics_controls_visible(true)
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
 			_start_button.visible = false
 			_character_button.visible = false
 			_game_over_panel.visible = false
+			_pause_button.visible = true
+			_set_graphics_controls_visible(false)
 		GameStateMachine.State.PAUSED:
-			_status_label.text = "PAUSED  •  Tap Ⅱ or press Escape to resume"
+			_status_label.text = "PAUSED  •  Tap RESUME or press Escape"
 			_start_button.text = "RESUME"
 			_start_button.visible = true
 			_character_button.visible = false
 			_game_over_panel.visible = false
+			_pause_button.visible = true
+			_set_graphics_controls_visible(false)
 		GameStateMachine.State.GAME_OVER:
-			_status_label.text = "Obstacle hit! Try another route."
+			_status_label.text = "Obstacle hit! Ready for another run?"
 			_start_button.visible = false
 			_character_button.visible = false
 			_game_over_panel.visible = true
+			_pause_button.visible = false
+			_set_graphics_controls_visible(false)
+
+func _set_graphics_controls_visible(should_show: bool) -> void:
+	for button in _graphics_buttons:
+		if is_instance_valid(button):
+			button.visible = should_show
