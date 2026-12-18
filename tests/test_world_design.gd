@@ -32,8 +32,13 @@ func _run_tests() -> void:
 				break
 	var game_over_panel := game.get("_game_over_panel") as Control
 	var pause_button := game.get("_pause_button") as Control
-	if not GameStateMachine.transition_to(GameStateMachine.State.RUNNING):
-		failures.append("Could not enter running state for HUD visibility test")
+	var state_machine := root.get_node_or_null("GameStateMachine") as Node
+	if state_machine == null:
+		failures.append("GameStateMachine autoload is missing from the test scene")
+	else:
+		# State enum values: MENU=1, RUNNING=2, PAUSED=3, GAME_OVER=4.
+		if not bool(state_machine.call("transition_to", 2)):
+			failures.append("Could not enter running state for HUD visibility test")
 	game.call("_update_hud")
 	if game_over_panel != null and game_over_panel.visible:
 		failures.append("Game-over card must be hidden during gameplay")
@@ -44,7 +49,8 @@ func _run_tests() -> void:
 			if button.visible:
 				failures.append("Graphics controls must not cover the runner during gameplay")
 				break
-	GameStateMachine.transition_to(GameStateMachine.State.GAME_OVER)
+	if state_machine != null:
+		state_machine.call("transition_to", 4)
 	game.call("_update_hud")
 	if game_over_panel == null or not game_over_panel.visible:
 		failures.append("Game-over card must be visible after a collision")
