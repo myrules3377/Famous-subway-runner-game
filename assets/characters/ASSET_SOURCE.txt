@@ -1,0 +1,8 @@
+Subway Nexus character asset register
+
+50 CC0 3D character models sourced from Kayque Rotondo's Low Poly Characters: Rigged & Animated 3D People.
+Source: https://github.com/kayquer/low-poly-characters-rigged-animated
+License: CC0 1.0 Universal (see LICENSE_CC0.txt).
+Original pack: 55 skinned GLB characters; this game imports 50 distinct GLB files.
+Models include embedded textures, shared humanoid skeleton and 10 animation clips in the source pack.
+Imported model filenames are preserved. Original game display names are maintained separately in CharacterCatalog.
