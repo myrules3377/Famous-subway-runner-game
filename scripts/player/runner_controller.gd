@@ -22,6 +22,8 @@ var _touch_active: bool = false
 var _normal_capsule_height: float = 1.8
 var _normal_mesh_position: Vector3 = Vector3.ZERO
 var _character_visual: Node3D
+var _character_animation_player: AnimationPlayer
+var _current_character_animation: StringName = &""
 
 func _ready() -> void:
 	add_to_group("runner")
@@ -40,15 +42,55 @@ func _on_character_selected(_character_id: int) -> void:
 func _apply_selected_character() -> void:
 	if _character_visual != null and is_instance_valid(_character_visual):
 		_character_visual.queue_free()
-	_character_visual = Node3D.new()
-	_character_visual.name = "ProceduralCharacter"
-	_character_visual.set_script(load("res://scripts/characters/runner_character_visual.gd"))
+	var model_path := CharacterCatalog.get_character_model_path(CharacterCatalog.selected_id)
+	var model_scene := load(model_path) as PackedScene
+	if model_scene == null:
+		push_error("Selected runner model could not be loaded: " + model_path)
+		return
+	_character_visual = model_scene.instantiate() as Node3D
+	if _character_visual == null:
+		push_error("Selected runner scene root is not Node3D: " + model_path)
+		return
+	_character_visual.name = "SelectedVIPCharacter"
+	_character_visual.position = Vector3(0.0, -0.9, 0.0)
+	_character_visual.rotation.y = PI
 	add_child(_character_visual)
-	_character_visual.call("setup", CharacterCatalog.selected_id)
+	_character_animation_player = _find_animation_player(_character_visual)
+	_current_character_animation = &""
+	_play_character_animation("parado")
 
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _play_character_animation(hint: String) -> void:
+	if _character_animation_player == null:
+		return
+	for animation_name in _character_animation_player.get_animation_list():
+		var normalized := String(animation_name).to_lower()
+		if normalized.contains(hint.to_lower()):
+			if _current_character_animation != animation_name:
+				_character_animation_player.play(animation_name)
+				_current_character_animation = StringName(animation_name)
+			return
+	# If the requested clip is absent, use the first non-reset clip safely.
+	if hint != "parado":
+		for animation_name in _character_animation_player.get_animation_list():
+			if String(animation_name).to_lower() != "reset":
+				if _current_character_animation != animation_name:
+					_character_animation_player.play(animation_name)
+					_current_character_animation = StringName(animation_name)
+				return
 func _physics_process(delta: float) -> void:
 	if not GameStateMachine.is_running():
 		velocity = Vector3.ZERO
+		_play_character_animation("parado")
 		# Keep floor contacts current while in the menu or paused state.
 		move_and_slide()
 		return
@@ -77,6 +119,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = -forward_speed
 	move_and_slide()
+	if is_on_floor() and not is_sliding:
+		_play_character_animation("correr")
 
 	for index in get_slide_collision_count():
 		var collider := get_slide_collision(index).get_collider()
@@ -92,6 +136,7 @@ func request_jump() -> bool:
 	if not GameStateMachine.is_running() or not is_on_floor() or is_sliding:
 		return false
 	velocity.y = jump_velocity
+	_play_character_animation("pular")
 	return true
 
 func request_slide() -> bool:
@@ -121,6 +166,7 @@ func _end_slide() -> void:
 	if _character_visual != null:
 		_character_visual.scale = Vector3.ONE
 		_character_visual.position.y = -0.9
+		_play_character_animation("correr" if GameStateMachine.is_running() else "parado")
 
 func reset_runner() -> void:
 	_end_slide()
