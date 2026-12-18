@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/bootstrap/game_bootstrap.gd" id="1_boot"]
 [ext_resource type="Script" path="res://scripts/player/runner_controller.gd" id="2_runner"]
 [ext_resource type="Script" path="res://scripts/gameplay/gameplay_director.gd" id="3_director"]
+[ext_resource type="Script" path="res://scripts/world/world_builder.gd" id="4_world"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_track"]
 size = Vector3(8, 0.4, 120)
@@ -53,3 +54,6 @@ shape = SubResource("CapsuleShape3D_runner")
 
 [node name="GameplayDirector" type="Node3D" parent="."]
 script = ExtResource("3_director")
+
+[node name="WorldBuilder" type="Node3D" parent="."]
+script = ExtResource("4_world")
