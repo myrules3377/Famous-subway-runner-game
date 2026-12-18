@@ -1,5 +1,5 @@
 extends Node3D
-## Builds an original low-poly runner from Godot primitive meshes.
+## Builds an original stylized 3D runner with premium outfit and face accents.
 ## All 50 identities are generated locally; no downloaded model or asset is required.
 
 const PALETTE: Array[Color] = [
@@ -81,6 +81,7 @@ func _build() -> void:
 	_add_face_details(skin_mat, hair_mat, trim_mat)
 	_add_outfit_details(body_mat, trim_mat, shoe_mat)
 	_add_identity_detail(trim_mat, hair_mat)
+	_add_premium_details(trim_mat, hair_mat, skin_mat, shoe_mat)
 
 
 func _add_face_details(skin_material: Material, hair_material: Material, accent_material: Material) -> void:
@@ -187,3 +188,95 @@ func _material(color_value: Color) -> StandardMaterial3D:
 	material.albedo_color = color_value
 	material.roughness = 0.48
 	return material
+
+
+func _add_premium_details(accent: Material, hair_material: Material, skin_material: Material, shoe_material: Material) -> void:
+	# Metallic trims, layered streetwear and face accessories make each identity read clearly.
+	var gold := _material(Color("#f5c451"))
+	gold.metallic = 0.72
+	gold.roughness = 0.24
+	var dark := _material(Color("#101827"))
+	var white := _material(Color("#f2f4f8"))
+	var eye_black := _material(Color("#080d18"))
+	var panel := BoxMesh.new()
+	panel.size = Vector3(0.16, 0.43, 0.055)
+	_part(self, panel, Vector3(-0.205, 1.12, 0.252), Vector3.ONE, accent)
+	_part(self, panel, Vector3(0.205, 1.12, 0.252), Vector3.ONE, accent)
+	var shoulder_badge := CylinderMesh.new()
+	shoulder_badge.top_radius = 0.075
+	shoulder_badge.bottom_radius = 0.075
+	shoulder_badge.height = 0.035
+	_part(self, shoulder_badge, Vector3(-0.34, 1.43, 0.205), Vector3.ONE, gold)
+	_part(self, shoulder_badge, Vector3(0.34, 1.43, 0.205), Vector3.ONE, gold)
+	var buckle := BoxMesh.new()
+	buckle.size = Vector3(0.13, 0.12, 0.045)
+	_part(self, buckle, Vector3(0, 0.78, 0.225), Vector3.ONE, gold)
+	var shoe_stripe := BoxMesh.new()
+	shoe_stripe.size = Vector3(0.19, 0.035, 0.035)
+	_part(self, shoe_stripe, Vector3(-0.18, 0.17, 0.13), Vector3.ONE, white)
+	_part(self, shoe_stripe, Vector3(0.18, 0.17, 0.13), Vector3.ONE, white)
+	# Alternate eyewear, visors and face markings across the 50 original runners.
+	match _character_id % 4:
+		0:
+			var lens := BoxMesh.new()
+			lens.size = Vector3(0.19, 0.105, 0.035)
+			_part(self, lens, Vector3(-0.095, 1.82, 0.258), Vector3.ONE, eye_black)
+			_part(self, lens, Vector3(0.095, 1.82, 0.258), Vector3.ONE, eye_black)
+			var bridge := BoxMesh.new()
+			bridge.size = Vector3(0.055, 0.025, 0.04)
+			_part(self, bridge, Vector3(0, 1.83, 0.265), Vector3.ONE, gold)
+		1:
+			var visor := BoxMesh.new()
+			visor.size = Vector3(0.52, 0.12, 0.08)
+			_part(self, visor, Vector3(0, 1.88, 0.22), Vector3.ONE, accent)
+		2:
+			var cheek_mark := SphereMesh.new()
+			cheek_mark.radius = 0.035
+			cheek_mark.height = 0.045
+			_part(self, cheek_mark, Vector3(-0.19, 1.73, 0.225), Vector3.ONE, gold)
+			_part(self, cheek_mark, Vector3(0.19, 1.73, 0.225), Vector3.ONE, gold)
+		_:
+			var mask := BoxMesh.new()
+			mask.size = Vector3(0.34, 0.12, 0.045)
+			_part(self, mask, Vector3(0, 1.68, 0.24), Vector3.ONE, dark)
+	# Distinct head silhouettes: swept crest, twin tufts, hood rim, or headset.
+	match _character_id % 5:
+		0:
+			var crest := CapsuleMesh.new()
+			crest.radius = 0.09
+			crest.height = 0.34
+			_part(self, crest, Vector3(0, 2.08, 0.0), Vector3(1.0, 1.0, 0.8), hair_material)
+		1:
+			var tuft := SphereMesh.new()
+			tuft.radius = 0.13
+			tuft.height = 0.22
+			_part(self, tuft, Vector3(-0.16, 2.04, 0.03), Vector3.ONE, hair_material)
+			_part(self, tuft, Vector3(0.16, 2.04, 0.03), Vector3.ONE, hair_material)
+		2:
+			var hood_rim := TorusMesh.new()
+			hood_rim.inner_radius = 0.25
+			hood_rim.outer_radius = 0.31
+			_part(self, hood_rim, Vector3(0, 1.84, -0.045), Vector3(1.0, 1.0, 0.7), accent)
+		3:
+			var headset := TorusMesh.new()
+			headset.inner_radius = 0.255
+			headset.outer_radius = 0.29
+			_part(self, headset, Vector3(0, 1.8, 0), Vector3(1.0, 1.0, 0.9), gold)
+		_:
+			var hair_lock := BoxMesh.new()
+			hair_lock.size = Vector3(0.14, 0.25, 0.12)
+			_part(self, hair_lock, Vector3(0.12, 2.02, 0.19), Vector3.ONE, hair_material)
+	# Wrist guards and glowing identity emblem.
+	var wrist := CylinderMesh.new()
+	wrist.top_radius = 0.14
+	wrist.bottom_radius = 0.14
+	wrist.height = 0.11
+	_part(self, wrist, Vector3(-0.43, 0.91, 0), Vector3.ONE, gold)
+	_part(self, wrist, Vector3(0.43, 0.91, 0), Vector3.ONE, gold)
+	var emblem := SphereMesh.new()
+	emblem.radius = 0.075
+	emblem.height = 0.09
+	var emblem_material := _material(Color("#00e5ff"))
+	emblem_material.emission_enabled = true
+	emblem_material.emission = Color("#00a9d6")
+	_part(self, emblem, Vector3(0, 1.28, 0.29), Vector3(1.0, 0.8, 0.35), emblem_material)
