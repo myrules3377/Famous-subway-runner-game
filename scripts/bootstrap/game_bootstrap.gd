@@ -23,6 +23,8 @@ var _bottom_nav_buttons: Array[Button] = []
 var _info_panel: PanelContainer
 var _season_button: Button
 var _event_button: Button
+var _wallet_button: Button
+var _progress_button: Button
 var _camera_fov_target: float = 68.0
 
 func _ready() -> void:
@@ -78,35 +80,54 @@ func _build_hud() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 34)
 	title.add_theme_color_override("font_color", Color("#ffffff"))
-	title.anchor_left = 0.1
-	title.anchor_right = 0.9
-	title.offset_top = 18
-	title.offset_bottom = 66
+	title.anchor_left = 0.18
+	title.anchor_right = 0.82
+	title.anchor_top = 0.075
+	title.anchor_bottom = 0.115
+	title.offset_top = 0
+	title.offset_bottom = 48
 	title.add_theme_color_override("font_shadow_color", Color(0.0, 0.72, 0.92, 0.8))
 	title.add_theme_constant_override("shadow_offset_x", 2)
 	title.add_theme_constant_override("shadow_offset_y", 2)
 	root.add_child(title)
+	_wallet_button = _make_button("◈  0 COINS", Vector2(0.04, 0.015), Vector2(0.37, 0.065), root)
+	_wallet_button.add_theme_font_size_override("font_size", 13)
+	_wallet_button.add_theme_color_override("font_color", Color("#ffd166"))
+	_wallet_button.pressed.connect(_show_wallet_page)
+	var premium_wallet := _make_button("✦  0 TOKENS", Vector2(0.63, 0.015), Vector2(0.96, 0.065), root)
+	premium_wallet.add_theme_font_size_override("font_size", 13)
+	premium_wallet.add_theme_color_override("font_color", Color("#00e5ff"))
+	premium_wallet.pressed.connect(_show_wallet_page)
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.add_theme_font_size_override("font_size", 17)
-	_status_label.anchor_left = 0.1
-	_status_label.anchor_right = 0.9
-	_status_label.offset_top = 70
-	_status_label.offset_bottom = 102
+	_status_label.anchor_left = 0.08
+	_status_label.anchor_right = 0.92
+	_status_label.anchor_top = 0.12
+	_status_label.anchor_bottom = 0.15
+	_status_label.offset_top = 0
+	_status_label.offset_bottom = 34
 	root.add_child(_status_label)
 	_distance_label = Label.new()
 	_distance_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_distance_label.add_theme_font_size_override("font_size", 16)
-	_distance_label.anchor_left = 0.1
-	_distance_label.anchor_right = 0.9
-	_distance_label.offset_top = 106
-	_distance_label.offset_bottom = 134
+	_distance_label.anchor_left = 0.08
+	_distance_label.anchor_right = 0.92
+	_distance_label.anchor_top = 0.205
+	_distance_label.anchor_bottom = 0.235
+	_distance_label.offset_top = 0
+	_distance_label.offset_bottom = 32
+	_distance_label.visible = false
 	root.add_child(_distance_label)
-	_season_button = _make_button("SEASON 03  •  NEXUS NIGHT RUN", Vector2(0.08, 0.265), Vector2(0.92, 0.355), root)
+	_progress_button = _make_button("SHAHZAD  •  LEVEL 27  •  XP PROGRESS", Vector2(0.08, 0.245), Vector2(0.92, 0.305), root)
+	_progress_button.add_theme_font_size_override("font_size", 13)
+	_progress_button.add_theme_color_override("font_color", Color("#e7f3ff"))
+	_progress_button.pressed.connect(_show_profile_page)
+	_season_button = _make_button("SEASON 03  •  NEXUS NIGHT RUN", Vector2(0.08, 0.325), Vector2(0.92, 0.405), root)
 	_season_button.add_theme_font_size_override("font_size", 16)
 	_season_button.add_theme_color_override("font_color", Color("#ffd166"))
 	_season_button.pressed.connect(_on_bottom_navigation.bind("seasons"))
-	_event_button = _make_button("✦  LIMITED EVENT  •  NIGHT CIRCUIT", Vector2(0.12, 0.385), Vector2(0.88, 0.465), root)
+	_event_button = _make_button("✦  LIMITED EVENT  •  NIGHT CIRCUIT", Vector2(0.12, 0.425), Vector2(0.88, 0.505), root)
 	_event_button.add_theme_font_size_override("font_size", 14)
 	_event_button.add_theme_color_override("font_color", Color("#00e5ff"))
 	_event_button.pressed.connect(_show_missions_page)
@@ -255,6 +276,13 @@ func _on_top_navigation(key: String) -> void:
 			_show_info_panel("RUNNER CONTROLS", "SWIPE LEFT / RIGHT  —  Change lane\nSWIPE UP  —  Jump\nSWIPE DOWN  —  Slide\nTap pause during a run to pause or resume.")
 		"settings":
 			_show_info_panel("GAME SETTINGS", "GRAPHICS QUALITY\nChoose LOW, BALANCED or HIGH from the three controls on the home screen. Your choice is saved locally.")
+
+
+func _show_wallet_page() -> void:
+	_show_info_panel("NEXUS WALLET", "COINS  •  0\nYour coin balance will appear here after the economy phase.\n\nTOKENS  •  0\nSeason tokens and premium currency are visual placeholders in this UI phase.\n\nWALLET STATUS\nOffline demo interface • No purchases • No real-money features.")
+
+func _show_profile_page() -> void:
+	_show_info_panel("RUNNER PROFILE", "SHAHZAD  •  LEVEL 27\nYour runner identity and level preview.\n\nXP PROGRESS\nCurrent XP bar and next-level milestone are visual demo elements.\n\nRUN STATS\nBest score, total distance, coins collected and completed runs will connect during the progression phase.")
 
 func _show_missions_page() -> void:
 	_show_info_panel("NIGHT CIRCUIT  /  MISSIONS", "DAILY RUN CHALLENGE\nComplete a clean run and explore all three lanes.\n\nCOLLECTOR CHALLENGE\nGather coins along the route. Progress is a visual demo in this UI phase.\n\nSEASON OBJECTIVES\nDubai Skyline • Pakistan Heritage • Nexus Night Run")
@@ -730,6 +758,7 @@ func _update_hud() -> void:
 	match GameStateMachine.current_state:
 		GameStateMachine.State.MENU:
 			_status_label.text = "YOUR NEXT RUN STARTS HERE  •  SWIPE TO PLAY"
+			_distance_label.visible = false
 			_start_button.text = "▶  START RUN"
 			_season_button.visible = true
 			_event_button.visible = true
@@ -741,6 +770,7 @@ func _update_hud() -> void:
 			_set_navigation_visible(true)
 		GameStateMachine.State.RUNNING:
 			_status_label.text = "RUNNING  •  Swipe / A-D / Space / S"
+			_distance_label.visible = true
 			_season_button.visible = false
 			_event_button.visible = false
 			_start_button.visible = false
@@ -751,6 +781,7 @@ func _update_hud() -> void:
 			_set_navigation_visible(false)
 		GameStateMachine.State.PAUSED:
 			_status_label.text = "PAUSED  •  Tap RESUME or press Escape"
+			_distance_label.visible = true
 			_season_button.visible = false
 			_event_button.visible = false
 			_start_button.text = "RESUME"
@@ -762,6 +793,7 @@ func _update_hud() -> void:
 			_set_navigation_visible(false)
 		GameStateMachine.State.GAME_OVER:
 			_status_label.text = "Obstacle hit! Ready for another run?"
+			_distance_label.visible = true
 			_season_button.visible = false
 			_event_button.visible = false
 			_start_button.visible = false
