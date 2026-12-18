@@ -13,6 +13,7 @@ var _character_button: Button
 var _character_panel: PanelContainer
 var _character_status: Label
 var _character_grid: GridContainer
+var _character_preview_visual: Node3D
 var _pause_button: Button
 var _game_over_panel: PanelContainer
 var _distance_label: Label
@@ -210,6 +211,39 @@ func _build_character_panel(root: Control) -> void:
 	_character_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_character_status.text = "50 original runners • 100% offline"
 	content.add_child(_character_status)
+	var preview_container := SubViewportContainer.new()
+	preview_container.custom_minimum_size = Vector2(0, 210)
+	preview_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preview_container.stretch = true
+	content.add_child(preview_container)
+	var preview_viewport := SubViewport.new()
+	preview_viewport.size = Vector2i(480, 300)
+	preview_viewport.own_world_3d = true
+	preview_viewport.transparent_bg = true
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview_container.add_child(preview_viewport)
+	var preview_world := Node3D.new()
+	preview_viewport.add_child(preview_world)
+	var preview_camera := Camera3D.new()
+	preview_camera.position = Vector3(0, 2.05, 4.8)
+	preview_camera.current = true
+	preview_world.add_child(preview_camera)
+	preview_camera.look_at(Vector3(0, 1.0, 0), Vector3.UP)
+	var preview_light := DirectionalLight3D.new()
+	preview_light.rotation_degrees = Vector3(-28, -24, 0)
+	preview_light.light_energy = 1.35
+	preview_world.add_child(preview_light)
+	var preview_fill := OmniLight3D.new()
+	preview_fill.position = Vector3(2.0, 2.2, 2.0)
+	preview_fill.light_energy = 0.7
+	preview_fill.omni_range = 7.0
+	preview_world.add_child(preview_fill)
+	var character_script := load("res://scripts/characters/runner_character_visual.gd") as Script
+	if character_script != null:
+		_character_preview_visual = Node3D.new()
+		_character_preview_visual.set_script(character_script)
+		preview_world.add_child(_character_preview_visual)
+		_character_preview_visual.call("setup", CharacterCatalog.selected_id)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(scroll)
@@ -277,6 +311,8 @@ func _on_character_selected(character_id: int) -> void:
 		_character_status.text = "Selected: %s • Saved on this device" % CharacterCatalog.get_character_name(character_id)
 
 func _refresh_character_status() -> void:
+	if is_instance_valid(_character_preview_visual):
+		_character_preview_visual.call("setup", CharacterCatalog.selected_id)
 	if _character_status != null:
 		_character_status.text = "Selected: %s • 50 original offline runners" % CharacterCatalog.get_character_name(CharacterCatalog.selected_id)
 	if _character_grid != null:
