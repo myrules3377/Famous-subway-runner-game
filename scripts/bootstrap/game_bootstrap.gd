@@ -244,6 +244,7 @@ func _build_character_panel(root: Control) -> void:
 		_character_preview_visual.set_script(character_script)
 		preview_world.add_child(_character_preview_visual)
 		_character_preview_visual.call("setup", CharacterCatalog.selected_id)
+		_character_preview_visual.position.y = 0.0
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(scroll)
@@ -255,7 +256,7 @@ func _build_character_panel(root: Control) -> void:
 	scroll.add_child(_character_grid)
 	for character_id in CharacterCatalog.CHARACTER_COUNT:
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(0, 124)
+		card.custom_minimum_size = Vector2(0, 190)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var card_style := StyleBoxFlat.new()
 		card_style.bg_color = Color(0.025, 0.045, 0.085, 0.99)
@@ -271,11 +272,7 @@ func _build_character_panel(root: Control) -> void:
 		var card_content := VBoxContainer.new()
 		card_content.add_theme_constant_override("separation", 5)
 		card.add_child(card_content)
-		var portrait := Label.new()
-		portrait.text = "✦  VIP RUNNER  %02d" % (character_id + 1)
-		portrait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		portrait.add_theme_font_size_override("font_size", 14)
-		portrait.add_theme_color_override("font_color", Color(1.0, 0.79, 0.25))
+		var portrait := _make_character_thumbnail(character_id)
 		card_content.add_child(portrait)
 		var character_name := Label.new()
 		character_name.text = CharacterCatalog.get_character_name(character_id)
@@ -297,6 +294,43 @@ func _build_character_panel(root: Control) -> void:
 	content.add_child(close_button)
 	_refresh_character_status()
 
+func _make_character_thumbnail(character_id: int) -> SubViewportContainer:
+	# Render each identity once, then freeze the viewport to limit mobile GPU cost.
+	var container := SubViewportContainer.new()
+	container.custom_minimum_size = Vector2(0, 112)
+	container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	container.stretch = true
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(112, 128)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	container.add_child(viewport)
+	var portrait_world := Node3D.new()
+	viewport.add_child(portrait_world)
+	var portrait_camera := Camera3D.new()
+	portrait_camera.position = Vector3(0.0, 1.15, 4.1)
+	portrait_camera.current = true
+	portrait_world.add_child(portrait_camera)
+	portrait_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-24.0, -20.0, 0.0)
+	key_light.light_energy = 1.25
+	portrait_world.add_child(key_light)
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(1.4, 1.8, 2.0)
+	fill_light.light_energy = 0.45
+	fill_light.omni_range = 5.0
+	portrait_world.add_child(fill_light)
+	var visual_script := load("res://scripts/characters/runner_character_visual.gd") as Script
+	if visual_script != null:
+		var visual := Node3D.new()
+		visual.set_script(visual_script)
+		portrait_world.add_child(visual)
+		visual.call("setup", character_id)
+		visual.position.y = 0.0
+		visual.set_process(false)
+	return container
 func _show_character_panel() -> void:
 	_character_panel.visible = true
 	_refresh_character_status()
